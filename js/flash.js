@@ -6,6 +6,8 @@ import { serialAPI } from './serial.js';
 
 // ESP32 app partition; merged images (bootloader + partitions + app) start at 0
 const ESP32_APP_ADDRESS = 0x10000;
+const PARTITION_TABLE_ADDRESS = 0x8000;
+const PARTITION_TABLE_SIZE = 0xC00;
 
 export async function downloadFirmware(url) {
   console.log(`downloading: ${url}`);
@@ -40,6 +42,30 @@ async function pulseRts(transport) {
   await transport.setRTS(false);
 }
 
+// An OTA update leaves the bootloader pointing at the second app slot, so an app written to the first one would
+// never start. Returns the image that selects the first slot again (boot_app0.bin of the Arduino core, also part
+// of the merged images), or null if the device has no OTA slots.
+async function firstSlotSelector(loader, appAddress) {
+  const table = await loader.readFlash(PARTITION_TABLE_ADDRESS, PARTITION_TABLE_SIZE);
+  const view = new DataView(table.buffer, table.byteOffset, table.byteLength);
+  let otaData = null;
+  let isFirstSlot = false;
+
+  // 32-byte entries: magic, type, subtype, offset, size, ...
+  for(let entry = 0; entry + 32 <= table.length && view.getUint16(entry, true) === 0x50AA; entry += 32) {
+    const type = view.getUint16(entry + 2);
+    const address = view.getUint32(entry + 4, true);
+    if(type === 0x0100) otaData = { address, size: view.getUint32(entry + 8, true) };
+    if(type === 0x0010 && address === appAddress) isFirstSlot = true;
+  }
+  if(!otaData || !isFirstSlot) return null;
+
+  const data = new Uint8Array(otaData.size).fill(0xFF);
+  data.set([1, 0, 0, 0]); // sequence number 1 = first slot
+  data.set([0x9A, 0x98, 0x43, 0x47], 28); // its CRC32
+  return { data, address: otaData.address };
+}
+
 // onLoader receives the ESPLoader as soon as it exists, so the caller can release the port later
 export async function flashEsp32(port, data, { address, eraseAll, terminal, onProgress, onLoader }) {
   const transport = new Transport(port, true);
@@ -55,7 +81,8 @@ export async function flashEsp32(port, data, { address, eraseAll, terminal, onPr
     romBaudrate: 115200,
     enableTracing: false,
     fileArray: [{ data: new Uint8Array(await data.arrayBuffer()), address }],
-    reportProgress: (_, written, total) => onProgress((written / total) * 100),
+    // only the first file (the firmware); 100 % means "safe to unplug", so it is reported once everything is written
+    reportProgress: (index, written, total) => { if(index === 0) onProgress(Math.min(99, (written / total) * 100)) },
   };
 
   const loader = new ESPLoader(options);
@@ -71,8 +98,19 @@ export async function flashEsp32(port, data, { address, eraseAll, terminal, onPr
     throw new Error(`Failed to initialize. Did you place the device into firmware download mode? Detail: ${e}`);
   }
 
+  if(address === ESP32_APP_ADDRESS) {
+    try {
+      const selector = await firstSlotSelector(loader, address);
+      if(selector) options.fileArray.push(selector);
+    }
+    catch(e) {
+      console.warn('Cannot read the partition table, leaving the boot slot as it is', e);
+    }
+  }
+
   try {
     await loader.writeFlash(options);
+    onProgress(100);
     await delay(100);
     await loader.after('hard_reset');
     await delay(100);
