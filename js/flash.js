@@ -1,7 +1,8 @@
 // Flashing backends: esptool.js for ESP32, adafruit-nrfutil style serial DFU for nRF52
 import { Dfu } from '/lib/dfu.js';
 import { ESPLoader, Transport, HardReset } from '/lib/esp32.js';
-import { blobToBinaryString, delay } from './util.js';
+import { delay } from './util.js';
+import { serialAPI } from './serial.js';
 
 // ESP32 app partition; merged images (bootloader + partitions + app) start at 0
 const ESP32_APP_ADDRESS = 0x10000;
@@ -53,7 +54,7 @@ export async function flashEsp32(port, data, { address, eraseAll, terminal, onPr
     baudrate: 115200,
     romBaudrate: 115200,
     enableTracing: false,
-    fileArray: [{ data: await blobToBinaryString(data), address }],
+    fileArray: [{ data: new Uint8Array(await data.arrayBuffer()), address }],
     reportProgress: (_, written, total) => onProgress((written / total) * 100),
   };
 
@@ -86,9 +87,26 @@ export async function flashEsp32(port, data, { address, eraseAll, terminal, onPr
   }
 }
 
-export async function flashNrf52(dfu, data, onProgress) {
+// After a SoftDevice/bootloader update the device resets; find it again once it is back in DFU mode
+// (same USB ids as before, the bootloader enumerates with different ids than the app)
+async function reconnectDfuPort(oldPort, timeoutMs = 15000) {
+  const { usbVendorId, usbProductId } = oldPort.getInfo();
+  const deadline = Date.now() + timeoutMs;
+  while(Date.now() < deadline) {
+    const ports = await serialAPI.getPorts();
+    const port = ports.find(p => {
+      const info = p.getInfo();
+      return info.usbVendorId === usbVendorId && info.usbProductId === usbProductId && !p.readable;
+    });
+    if(port) return port;
+    await delay(500);
+  }
+  throw new Error('Device did not come back in DFU mode. Put it into DFU mode again and flash the remaining firmware separately.');
+}
+
+export async function flashNrf52(dfu, data, onProgress, onStatus) {
   try {
-    await dfu.dfuUpdate(data, onProgress);
+    await dfu.dfuUpdate(data, onProgress, { onStatus, reconnect: reconnectDfuPort });
   }
   catch(e) {
     console.error(e);
@@ -104,7 +122,7 @@ export async function releaseFlasher(instance) {
       await instance.transport.disconnect();
     }
     else if(instance instanceof Dfu) {
-      await instance.port.close();
+      await instance.close();
     }
   }
   catch(e) {

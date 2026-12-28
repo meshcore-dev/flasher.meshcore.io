@@ -1,10 +1,6 @@
 {
 	"staticPath": "/firmware",
 	"role": {
-		"meshos": {
-			"icon": "dashboard",
-			"title": "MeshOS"
-		},
 		"gui": {
 			"icon": "gradient",
 			"title": "Ripple GUI",
@@ -44,8 +40,8 @@
 		}
 	},
 	"notice": {
-		"otafixRecommended": "<article class='tertiary-container'>We strongly recommend installing <a target='_blank' href='/firmware/${bootloader}'>OTAFIX bootloader</a> by <a target='_blank' href='https://github.com/oltaco'>@oltaco</a> for more reliable Bluetooth OTA DFU. <a target='_blank' href='https://blog.meshcore.io/2026/04/06/otafix-bootloader'>Read more</a></article>",
-		"otafixNeeded": "<article class='tertiary-container'>WARNING: We strongly recommend installing <a target='_blank' href='/firmware/${bootloader}'>OTAFIX bootloader</a> by <a target='_blank' href='https://github.com/oltaco'>@oltaco</a> if you plan to update firmware via OTA bluetooth, as factory bootloader does not support it! <a target='_blank' href='https://blog.meshcore.io/2026/04/06/otafix-bootloader'>Read more</a></article>",
+		"otafixRecommended": "<article class='tertiary-container'>We strongly recommend installing ${otafixLink} by <a target='_blank' href='https://github.com/oltaco'>@oltaco</a> for more reliable Bluetooth OTA DFU. <a target='_blank' href='https://blog.meshcore.io/2026/04/06/otafix-bootloader'>Read more</a></article>",
+		"otafixNeeded": "<article class='tertiary-container'>WARNING: We strongly recommend installing ${otafixLink} by <a target='_blank' href='https://github.com/oltaco'>@oltaco</a> if you plan to update firmware via OTA bluetooth, as factory bootloader does not support it! <a target='_blank' href='https://blog.meshcore.io/2026/04/06/otafix-bootloader'>Read more</a></article>",
 		"rippleUserGuide": "<article class='primary-container'>For first time users, we recommend reading <a target='_blank' href='https://files.liamcottle.net/MeshCore/Documentation/Ripple_User_Guide.pdf'>Ripple User Guide</a></article>",
 		"kissRadioNotice": "<article class='primary-container'>You can use this firmware with <a target='_blank' href='https://github.com/openhop-dev/openhop_repeater'>openHop Repeater</a></article>"
 	},
@@ -262,6 +258,83 @@
 			]
 		},
 		{
+			"maker": "heltec",
+			"name": "Heltec v4 R8 + Expansion Kit (Touch)",
+			"tooltip": "<img class='device' src='/img/heltec_v4_r8_exp.svg'>",
+			"icon": "/img/lora.svg",
+			"type": "esp32",
+			"firmware": [
+				{
+					"class": "ripple",
+					"role": "gui",
+					"notice": "rippleUserGuide",
+					"github-ripple": {
+						"type": "heltec-v4r8",
+						"files": {
+							"flash-wipe": "Ripple-HeltecV4R8-[^-]+-merged\\.bin",
+							"flash-update": "Ripple-HeltecV4R8-[^-]+\\.bin"
+						}
+					}
+				},
+				{
+					"class": "ripple",
+					"role": "guiSD",
+					"notice": "rippleUserGuide",
+					"github-ripple": {
+						"type": "heltec-v4r8",
+						"files": {
+							"flash-wipe": "Ripple-HeltecV4R8-SD-[^-]+-merged\\.bin",
+							"flash-update": "Ripple-HeltecV4R8-SD-[^-]+\\.bin"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "companionBle",
+					"github": {
+						"type": "companion",
+						"files": {
+							"flash-wipe": "heltec_v4_r8_tft_companion_radio_ble.*?-merged\\.bin",
+							"flash-update": "heltec_v4_r8_tft_companion_radio_ble.*?-[a-f0-9]{7}\\.bin"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "companionUsb",
+					"github": {
+						"type": "companion",
+						"files": {
+							"flash-wipe": "heltec_v4_r8_tft_companion_radio_usb.*?-merged\\.bin",
+							"flash-update": "heltec_v4_r8_tft_companion_radio_usb.*?-[a-f0-9]{7}\\.bin"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "repeater",
+					"github": {
+						"type": "repeater",
+						"files": {
+							"flash-wipe": "heltec_v4_r8_tft_[rR]epeater.*?-merged\\.bin",
+							"flash-update": "heltec_v4_r8_tft_[rR]epeater.*?-[a-f0-9]{7}\\.bin"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "roomServer",
+					"github": {
+						"type": "room-server",
+						"files": {
+							"flash-wipe": "heltec_v4_r8_tft_room_server.*?-merged\\.bin",
+							"flash-update": "heltec_v4_r8_tft_room_server.*?-[a-f0-9]{7}\\.bin"
+						}
+					}
+				}
+			]
+		},
+		{
 			"maker": "lilygo",
 			"name": "LilyGo T-Deck",
 			"tooltip": "<img class='device' src='/img/lilygo_tdeck.svg'>",
@@ -465,8 +538,8 @@
 					"github-ripple": {
 						"type": "t-deck-prov11",
 						"files": {
-							"flash-wipe": "Ultra-TDeckProV1.1-[^-]+-merged\\.bin",
-							"flash-update": "Ultra-TDeckProV1.1-[^-]+\\.bin"
+							"flash-wipe": "Ultra-TDeckProV1.1-2nd-[^-]+-merged\\.bin",
+							"flash-update": "Ultra-TDeckProV1.1-2nd-[^-]+\\.bin"
 						}
 					}
 				},
@@ -688,105 +761,20 @@
 			"tooltip": "<img class='device' src='/img/wio_tracker_l1.svg'>",
 			"type": "nrf52",
 			"erase": "WioTrackerL1_QSPIFlash_Format-v1.2.zip",
-			"bootloader": [
-				"wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wio_tracker_l1"],
+				"github-gdfu": ["wio_tracker_l1"]
+			},
 			"firmware": [
 				{
 					"class": "ripple",
 					"role": "gui",
 					"notice": "rippleUserGuide",
-					"version": {
-						"v10.1": {
-							"files": [
-								{
-									"type": "download",
-									"name": "Ultra-WioTrackerL1-v10.1.uf2",
-									"title": "UF2 file for manual USB DFU mass storage update"
-								},
-								{
-									"type": "flash-update",
-									"name": "Ultra-WioTrackerL1-v10.1.zip",
-									"title": "App firmware"
-								}
-							],
-							"notes": "ix for Path dialog \"bad format\" bug\nMessage details screen now formats multi-line messages\n'Heard By' names bug fix\nmulti-byte path DM send timeout bug fix\nnew 'Get Telemetry...' menu in conversation screens\nChannel scope, select \"*\" for un-scoped"
-						},
-						"v9.6": {
-							"files": [
-								{
-									"type": "download",
-									"name": "Ultra-WioTrackerL1-v9.6.uf2",
-									"title": "UF2 file for manual USB DFU mass storage update"
-								},
-								{
-									"type": "flash-update",
-									"name": "Ultra-WioTrackerL1-v9.6.zip",
-									"title": "App firmware"
-								}
-							],
-							"notes": "Default Scope region support\nmultibyte path hash support\nOff-grid (client repeat) mode\nBandwidth 500 support\nDiscover list now overwrites oldest entry if full\nregion names now without '#'\nchannel names now up to 11 chars\n\n<b><a target='_blank' href='https://buymeacoffee.com/ripplebiz/e/469784'>Full changelog</a></b>"
-						},
-						"v8.2": {
-							"files": [
-								{
-									"type": "download",
-									"name": "Ultra-WioTrackerL1-v8.2.uf2",
-									"title": "UF2 file for manual USB DFU mass storage update"
-								},
-								{
-									"type": "flash-update",
-									"name": "Ultra-WioTrackerL1-v8.2.zip",
-									"title": "App firmware"
-								}
-							],
-							"notes": "* Updated UI colour scheme\n* New Regions screen, with 'Scan Local' menu\n* New 'Owner Info' menu, from Discover > Scan Local\n\n<b><a target='_blank' href='https://buymeacoffee.com/ripplebiz/e/469784'>Full changelog</a></b>"
-						},
-						"v7.14": {
-							"files": [
-								{
-									"type": "download",
-									"name": "Ultra-WioTrackerL1-v7.14.uf2",
-									"title": "UF2 file for manual USB DFU mass storage update"
-								},
-								{
-									"type": "flash-update",
-									"name": "Ultra-WioTrackerL1-v7.14.zip",
-									"title": "App firmware"
-								}
-							],
-							"notes": "* NEW: 'Scan Local' menu in Discover\n* Message text: now converts accented chars to ASCII equivalent\n* Popular emojis now converted, eg ':thumbsup'\n* Contacts can be tagged and custom notes added\n* Repeater CLI, 'neighbors' command now using binary req/resp\n* Max group channels now upped to 6\n* Bug fix: some CLI responses were lost from dup timestamp.\n* #channel key calc now forces lowercase\n* Better canned messages for CLI screens\n* Group channel message, 'Reply To' menu\n* Kid Mode: now supports up to 1 group channel chat"
-						},
-						"v7.12.1": {
-							"files": [
-								{
-									"type": "download",
-									"name": "Ultra-WioTrackerL1-v7.12.1.uf2",
-									"title": "UF2 file for manual USB DFU mass storage update"
-								},
-								{
-									"type": "flash-update",
-									"name": "Ultra-WioTrackerL1-v7.12.1.zip",
-									"title": "App firmware"
-								}
-							],
-							"notes": "* Battery scale fix\n* UI style updates\n* Remote admin prefixes, extra spaces allowed\n* Presets updated\n* Msg details: ‘heard by’\n* Repeater and room CLI: “get” command (get full telemetry)\n* Channel details: Alerts ON/OFF menu"
-						},
-						"v7.12": {
-							"files": [
-								{
-									"type": "download",
-									"name": "Ultra-WioTrackerL1-v7.12.uf2",
-									"title": "UF2 file for manual USB DFU mass storage update"
-								},
-								{
-									"type": "flash-update",
-									"name": "Ultra-WioTrackerL1-v7.12.zip",
-									"title": "App firmware"
-								}
-							],
-							"notes": "* Fixed PIN unlock screen\n* Added kid mode support\n* Repeater and Room CLI: new \"get\" command for full telemetry fetch"
+					"github-ripple": {
+						"type": "wio-tracker-l1",
+						"files": {
+							"flash": "Ultra-WioTrackerL1-v.*\\.zip",
+							"download": "Ultra-WioTrackerL1-v.*\\.uf2"
 						}
 					}
 				},
@@ -854,6 +842,37 @@
 									"title": "Firmware uf2"
 								}
 							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"maker": "seeed",
+			"name": "Seeed Studio Wio Tracker L2 Pro",
+			"tooltip": "<img class='device' src='/img/wio_tracker_l2.svg'>",
+			"icon": "/img/lora.svg",
+			"type": "esp32",
+			"firmware": [
+				{
+					"class": "ripple",
+					"role": "gui",
+					"github-ripple": {
+						"type": "wio-tracker-l2",
+						"files": {
+							"flash-wipe": "Ultra-WioTracker-L2-[^-]+-merged\\.bin",
+							"flash-update": "Ultra-WioTracker-L2-[^-]+\\.bin"
+						}
+					}
+				},
+				{
+					"class": "ripple",
+					"role": "guiSD",
+					"github-ripple": {
+						"type": "wio-tracker-l2",
+						"files": {
+							"flash-wipe": "Ultra-WioTracker-L2-SD-[^-]+-merged\\.bin",
+							"flash-update": "Ultra-WioTracker-L2-SD-[^-]+\\.bin"
 						}
 					}
 				}
@@ -1313,10 +1332,9 @@
 			"name": "LilyGo T-Echo",
 			"icon": "/img/lora.svg",
 			"type": "nrf52",
-			"bootloader": [
-				"lilygo_techo_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"lilygo_techo_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["lilygo_techo"]
+			},
 			"erase": "LilyGo_T-Echo_QSPIFlash_Format-v1.2.zip",
 			"tooltip": "<img class='device' src='/img/lilygo_techo.svg'>",
 			"firmware": [
@@ -1509,48 +1527,6 @@
 		},
 		{
 			"maker": "lilygo",
-			"class": "meshos",
-			"name": "LilyGo T-Lora Pager",
-			"tooltip": "<img class='device' src='/img/lilygo_pager.svg'>",
-			"icon": "/img/lora.svg",
-			"type": "esp32",
-			"firmware": [
-				{
-					"class": "community",
-					"role": "roomServer",
-					"github": {
-						"type": "room-server",
-						"files": {
-							"flash": "LilyGo_T-Echo_Card_room_server.*?\\.zip",
-							"download": "LilyGo_T-Echo_Card_room_server.*?\\.uf2"
-						}
-					}
-				},
-				{
-					"class": "community",
-					"role": "kissRadio",
-					"notice": "kissRadioNotice",
-					"version": {
-						"1.17.1": {
-							"files": [
-								{
-									"type": "flash",
-									"name": "LilyGo_T-Echo_Card_kiss_modem-1.17.1-45c0c323.zip",
-									"title": "Firmware OTA zip"
-								},
-								{
-									"type": "download",
-									"name": "LilyGo_T-Echo_Card_kiss_modem-1.17.1-45c0c323.uf2",
-									"title": "Firmware uf2"
-								}
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"maker": "lilygo",
 			"name": "LilyGo LoRa32 V2.1_1.6",
 			"icon": "/img/lora.svg",
 			"type": "esp32",
@@ -1630,10 +1606,9 @@
 			"tooltip": "<img class='device' src='/img/gatiot_gat562.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wiscore_rak4631_board"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -1709,10 +1684,9 @@
 			"tooltip": "<img class='device' src='/img/gatiot_gat562_30s.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wiscore_rak4631_board"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -2128,7 +2102,6 @@
 						}
 					}
 				},
-
 				{
 					"class": "community",
 					"role": "kissRadio",
@@ -2217,10 +2190,9 @@
 			"icon": "/img/lora.svg",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"heltec_t096_bootloader-0.9.2-OTAFIX2.3.uf2",
-				"heltec_t096_bootloader-0.9.2-OTAFIX2.3.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["heltec_t096"]
+			},
 			"tooltip": "<img class='device' src='/img/heltec_t096.svg'>",
 			"firmware": [
 				{
@@ -2277,10 +2249,9 @@
 			"icon": "/img/lora.svg",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"heltec_t1_bootloader-0.9.2-OTAFIX2.3.uf2",
-				"heltec_t1_bootloader-0.9.2-OTAFIX2.3.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["heltec_t1"]
+			},
 			"tooltip": "<img class='device' src='/img/heltec_t1.svg'>",
 			"firmware": [
 				{
@@ -2356,10 +2327,10 @@
 			"icon": "/img/lora.svg",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"heltec_t114_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"heltec_t114_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["heltec_t114"],
+				"github-gdfu": ["heltec_t114"]
+			},
 			"tooltip": "<img class='device' src='/img/heltec_t114.svg'>",
 			"firmware": [
 				{
@@ -2992,10 +2963,9 @@
 			"tooltip": "<img class='device' src='/img/ikoka_stick.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v7.zip",
-			"bootloader": [
-				"xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["xiao_nrf52840_ble"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -3222,10 +3192,9 @@
 			"tooltip": "<img class='device' src='/img/ikoka_nano.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v7.zip",
-			"bootloader": [
-				"xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["xiao_nrf52840_ble"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -3452,10 +3421,9 @@
 			"tooltip": "<img class='device' src='/img/keepteen_lt1.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wiscore_rak4631_board"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -3605,10 +3573,10 @@
 			"tooltip": "<img class='device' src='/img/rak_4631.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wiscore_rak4631_board"],
+				"github-gdfu": ["wiscore_rak4631_board"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -3686,10 +3654,10 @@
 			"tooltip": "<img class='device' src='/img/rak_1w.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"wiscore_rak3401_board_bootloader-0.9.2-OTAFIX2.3.uf2",
-				"wiscore_rak3401_board_bootloader-0.9.2-OTAFIX2.3.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wiscore_rak3401"],
+				"github-gdfu": ["wiscore_rak3401"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -3767,10 +3735,9 @@
 			"tooltip": "<img class='device' src='/img/rak_wismesh_tag.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"wismesh_tag_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wismesh_tag_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wismesh_tag"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -3848,10 +3815,10 @@
 			"tooltip": "<img class='device' src='/img/sensecap_solar.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v7.zip",
-			"bootloader": [
-				"sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["sensecap_solar_p1"],
+				"github-gdfu": ["sensecap_solar_p1"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -3908,10 +3875,9 @@
 			"tooltip": "<img class='device' src='/img/sensecap_t1000e.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v7.zip",
-			"bootloader": [
-				"t1000_e_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"t1000_e_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["t1000_e"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -4039,13 +4005,46 @@
 		},
 		{
 			"maker": "seeed",
+			"name": "Seeed Studio MeshPager X2",
+			"icon": "/img/lora.svg",
+			"tooltip": "<img class='device' src='/img/meshpager_x2.svg'>",
+			"type": "esp32",
+			"firmware": [
+				{
+					"class": "ripple",
+					"role": "gui",
+					"notice": "rippleUserGuide",
+					"github-ripple": {
+						"type": "meshpager-x2",
+						"files": {
+							"flash-wipe": "Ripple-MeshPagerX2-[^-]+-merged\\.bin",
+							"flash-update": "Ripple-MeshPagerX2-[^-]+\\.bin"
+						}
+					}
+				},
+				{
+					"class": "ripple",
+					"role": "guiSD",
+					"notice": "rippleUserGuide",
+					"github-ripple": {
+						"type": "meshpager-x2",
+						"files": {
+							"flash-wipe": "Ripple-MeshPagerX2-SD-[^-]+-merged\\.bin",
+							"flash-update": "Ripple-MeshPagerX2-SD-[^-]+\\.bin"
+						}
+					}
+				}
+			]
+		},
+		{
+			"maker": "seeed",
 			"name": "Seeed Studio Wio Tracker L1 EINK",
 			"icon": "/img/lora.svg",
 			"tooltip": "<img class='device' src='/img/wio_tracker_l1_eink.svg'>",
-			"bootloader": [
-				"wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wio_tracker_l1"],
+				"github-gdfu": ["wio_tracker_l1"]
+			},
 			"type": "nrf52",
 			"erase": "WioTrackerL1_QSPIFlash_Format-v1.2.zip",
 			"firmware": [
@@ -4274,10 +4273,10 @@
 			"tooltip": "<img class='device' src='/img/xiao_nrf52.svg'>",
 			"type": "nrf52",
 			"erase": "Xiao_nrf52_QSPIFlash_Format-v1.2.zip",
-			"bootloader": [
-				"xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip",
-				"xiao_nrf52840_ble_sense_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["xiao_nrf52840_ble", "xiao_nrf52840_ble_sense"],
+				"github-gdfu": ["xiao_nrf52840_ble", "xiao_nrf52840_ble_sense"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -4355,10 +4354,9 @@
 			"tooltip": "<img class='device' src='/img/thinknode_m1.svg'>",
 			"type": "nrf52",
 			"erase": "ThinkNode_M1_QSPIFlash_Format-v1.2.zip",
-			"bootloader": [
-				"thinknode_m1_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"thinknode_m1_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["thinknode_m1"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -4510,10 +4508,9 @@
 			"tooltip": "<img class='device' src='/img/thinknode_m3.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"thinknode_m3_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"thinknode_m3_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["thinknode_m3"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -4584,6 +4581,60 @@
 		},
 		{
 			"maker": "elecrow",
+			"name": "Elecrow ThinkNode M4",
+			"icon": "/img/lora.svg",
+			"tooltip": "<img class='device' src='/img/thinknode_m4.svg'>",
+			"type": "nrf52",
+			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
+			"firmware": [
+				{
+					"class": "community",
+					"role": "companionBle",
+					"github": {
+						"type": "companion",
+						"files": {
+							"flash": "ThinkNode_M4_companion_radio_ble.*?\\.zip",
+							"download": "ThinkNode_M4_companion_radio_ble.*?\\.uf2"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "companionUsb",
+					"github": {
+						"type": "companion",
+						"files": {
+							"flash": "ThinkNode_M4_companion_radio_usb.*?\\.zip",
+							"download": "ThinkNode_M4_companion_radio_usb.*?\\.uf2"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "repeater",
+					"github": {
+						"type": "repeater",
+						"files": {
+							"flash": "ThinkNode_M4_[rR]epeater.*?\\.zip",
+							"download": "ThinkNode_M4_[rR]epeater.*?\\.uf2"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "roomServer",
+					"github": {
+						"type": "room-server",
+						"files": {
+							"flash": "ThinkNode_M4_room_server.*?\\.zip",
+							"download": "ThinkNode_M4_room_server.*?\\.uf2"
+						}
+					}
+				}
+			]
+		},
+		{
+			"maker": "elecrow",
 			"name": "Elecrow ThinkNode M5",
 			"icon": "/img/lora.svg",
 			"tooltip": "<img class='device' src='/img/thinknode_m5.svg'>",
@@ -4617,8 +4668,8 @@
 					"github": {
 						"type": "repeater",
 						"files": {
-							"flash-wipe": "ThinkNode_M5_repeater.*?-merged\\.bin",
-							"flash-update": "ThinkNode_M5_repeater.*?-[a-f0-9]{7}\\.bin"
+							"flash-wipe": "ThinkNode_M5_[Rr]epeater.*?-merged\\.bin",
+							"flash-update": "ThinkNode_M5_[Rr]epeater.*?-[a-f0-9]{7}\\.bin"
 						}
 					}
 				},
@@ -4663,10 +4714,9 @@
 			"tooltip": "<img class='device' src='/img/thinknode_m6.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"thinknode_m6_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"thinknode_m6_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["thinknode_m6"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -4826,8 +4876,8 @@
 					"github-ripple": {
 						"type": "thinknode-m9",
 						"files": {
-							"flash-wipe": "Ultra-Thinknode-M9-.*?-merged\\.bin",
-							"flash-update": "Ultra-Thinknode-M9-[^-]+\\.bin"
+							"flash-wipe": "Ultra-Thinknode-?M9-.*?-merged\\.bin",
+							"flash-update": "Ultra-Thinknode-?M9-[^-]+\\.bin"
 						}
 					}
 				}
@@ -5140,10 +5190,10 @@
 			"tooltip": "<img class='device' src='/img/faketec.svg'>",
 			"type": "nrf52",
 			"erase": "FLASH_ERASE_nrf52_softdevice_v6.zip",
-			"bootloader": [
-				"promicro_nrf52840_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"promicro_nrf52840_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["promicro_nrf52840"],
+				"github-gdfu": ["promicro_nrf52840"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -5216,7 +5266,7 @@
 		},
 		{
 			"maker": "raspberry",
-			"name": "RPI Pico 2040 + WaveShare SX1262",
+			"name": "RPI Pico W (rp2040) + WaveShare SX1262",
 			"icon": "/img/lora.svg",
 			"type": "noflash",
 			"tooltip": "<img class='device' src='/img/rpi_picow.svg'>",
@@ -5271,6 +5321,71 @@
 								{
 									"type": "download",
 									"name": "PicoW_kiss_modem-1.17.1-45c0c323.uf2",
+									"title": "Firmware uf2"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"maker": "raspberry",
+			"name": "RPI Pico W (rp2350) + WaveShare SX1262",
+			"icon": "/img/lora.svg",
+			"type": "noflash",
+			"tooltip": "<img class='device' src='/img/rpi_picow2.svg'>",
+			"firmware": [
+				{
+					"class": "community",
+					"role": "companionBle",
+					"github": {
+						"type": "companion",
+						"files": {
+							"download": "PicoW2_companion_radio_ble.*?\\.uf2"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "companionUsb",
+					"github": {
+						"type": "companion",
+						"files": {
+							"download": "PicoW2_companion_radio_usb.*?\\.uf2"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "repeater",
+					"github": {
+						"type": "repeater",
+						"files": {
+							"download": "PicoW2_[rR]epeater.*?\\.uf2"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "roomServer",
+					"github": {
+						"type": "room-server",
+						"files": {
+							"download": "PicoW2_room_server.*?\\.uf2"
+						}
+					}
+				},
+				{
+					"class": "community",
+					"role": "kissRadio",
+					"notice": "kissRadioNotice",
+					"version": {
+						"1.17.1": {
+							"files": [
+								{
+									"type": "download",
+									"name": "PicoW2_kiss_modem-1.17.1-45c0c323.uf2",
 									"title": "Firmware uf2"
 								}
 							]

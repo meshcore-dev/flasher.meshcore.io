@@ -13,8 +13,8 @@
 		}
 	},
 	"notice": {
-		"otafixRecommended": "<article class='tertiary-container'>We strongly recommend installing <a target='_blank' href='/firmware/${bootloader}'>OTAFIX bootloader</a> by <a target='_blank' href='https://github.com/oltaco'>@oltaco</a> for more reliable Bluetooth OTA DFU. <a target='_blank' href='https://blog.meshcore.io/2026/04/06/otafix-bootloader'>Read more</a></article>",
-		"otafixNeeded": "<article class='tertiary-container'>WARNING: We strongly recommend installing <a target='_blank' href='/firmware/${bootloader}'>OTAFIX bootloader</a> by <a target='_blank' href='https://github.com/oltaco'>@oltaco</a> if you plan to update firmware via OTA bluetooth, as factory bootloader does not support it! <a target='_blank' href='https://blog.meshcore.io/2026/04/06/otafix-bootloader'>Read more</a></article>",
+		"otafixRecommended": "<article class='tertiary-container'>We strongly recommend installing ${otafixLink} by <a target='_blank' href='https://github.com/oltaco'>@oltaco</a> for more reliable Bluetooth OTA DFU. <a target='_blank' href='https://blog.meshcore.io/2026/04/06/otafix-bootloader'>Read more</a></article>",
+		"otafixNeeded": "<article class='tertiary-container'>WARNING: We strongly recommend installing ${otafixLink} by <a target='_blank' href='https://github.com/oltaco'>@oltaco</a> if you plan to update firmware via OTA bluetooth, as factory bootloader does not support it! <a target='_blank' href='https://blog.meshcore.io/2026/04/06/otafix-bootloader'>Read more</a></article>",
 		"rippleUserGuide": "<article class='primary-container'>For first time users, we recommend reading <a target='_blank' href='https://files.liamcottle.net/MeshCore/Documentation/Ripple_User_Guide.pdf'>Ripple User Guide</a></article>",
 		"kissRadioNotice": "<article class='primary-container'>You can use this firmware with <a target='_blank' href='https://github.com/openhop-dev/openhop_repeater'>openHop Repeater</a></article>"
 	},
@@ -26,10 +26,10 @@
 			"tooltip": "<img class='device' src='/img/wio_tracker_l1.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v7_formatter.zip",
-			"bootloader": [
-				"wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wio_tracker_l1"],
+				"github-gdfu": ["wio_tracker_l1"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -124,10 +124,9 @@
 			"name": "LilyGo T-Echo",
 			"icon": "/img/lora.svg",
 			"type": "nrf52",
-			"bootloader": [
-				"lilygo_techo_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"lilygo_techo_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["lilygo_techo"]
+			},
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
 			"tooltip": "<img class='device' src='/img/lilygo_techo.svg'>",
 			"firmware": [
@@ -163,10 +162,9 @@
 			"tooltip": "<img class='device' src='/img/gatiot_gat562_30s.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wiscore_rak4631_board"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -261,10 +259,9 @@
 			"icon": "/img/lora.svg",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"heltec_t096_bootloader-0.9.2-OTAFIX2.3.uf2",
-				"heltec_t096_bootloader-0.9.2-OTAFIX2.3.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["heltec_t096"]
+			},
 			"tooltip": "<img class='device' src='/img/heltec_t096.svg'>",
 			"firmware": [
 				{
@@ -298,10 +295,9 @@
 			"icon": "/img/lora.svg",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"heltec_t1_bootloader-0.9.2-OTAFIX2.3.uf2",
-				"heltec_t1_bootloader-0.9.2-OTAFIX2.3.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["heltec_t1"]
+			},
 			"tooltip": "<img class='device' src='/img/heltec_t1.svg'>",
 			"firmware": [
 				{
@@ -334,10 +330,10 @@
 			"icon": "/img/lora.svg",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"heltec_t114_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"heltec_t114_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["heltec_t114"],
+				"github-gdfu": ["heltec_t114"]
+			},
 			"tooltip": "<img class='device' src='/img/heltec_t114.svg'>",
 			"firmware": [
 				{
@@ -436,10 +432,9 @@
 			"tooltip": "<img class='device' src='/img/ikoka_nano.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v7_formatter.zip",
-			"bootloader": [
-				"xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["xiao_nrf52840_ble"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -475,10 +470,10 @@
 			"tooltip": "<img class='device' src='/img/rak_4631.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wiscore_rak4631_board"],
+				"github-gdfu": ["wiscore_rak4631_board"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -512,10 +507,10 @@
 			"tooltip": "<img class='device' src='/img/rak_1w.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"wiscore_rak3401_board_bootloader-0.9.2-OTAFIX2.3.uf2",
-				"wiscore_rak3401_board_bootloader-0.9.2-OTAFIX2.3.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wiscore_rak3401"],
+				"github-gdfu": ["wiscore_rak3401"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -549,10 +544,9 @@
 			"tooltip": "<img class='device' src='/img/rak_wismesh_tag.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"wismesh_tag_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"wismesh_tag_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["wismesh_tag"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -586,10 +580,10 @@
 			"tooltip": "<img class='device' src='/img/sensecap_solar.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v7_formatter.zip",
-			"bootloader": [
-				"sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["sensecap_solar_p1"],
+				"github-gdfu": ["sensecap_solar_p1"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -623,10 +617,9 @@
 			"tooltip": "<img class='device' src='/img/sensecap_t1000e.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v7_formatter.zip",
-			"bootloader": [
-				"t1000_e_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"t1000_e_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["t1000_e"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -789,12 +782,10 @@
 			"tooltip": "<img class='device' src='/img/xiao_nrf52.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v7_formatter.zip",
-			"bootloader": [
-				"xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"xiao_nrf52840_ble_sense_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip",
-				"xiao_nrf52840_ble_sense_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["xiao_nrf52840_ble", "xiao_nrf52840_ble_sense"],
+				"github-gdfu": ["xiao_nrf52840_ble", "xiao_nrf52840_ble_sense"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -828,10 +819,9 @@
 			"tooltip": "<img class='device' src='/img/thinknode_m1.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"thinknode_m1_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"thinknode_m1_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["thinknode_m1"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -865,10 +855,9 @@
 			"tooltip": "<img class='device' src='/img/thinknode_m3.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"thinknode_m3_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"thinknode_m3_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["thinknode_m3"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -902,10 +891,9 @@
 			"tooltip": "<img class='device' src='/img/thinknode_m6.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"thinknode_m6_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"thinknode_m6_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["thinknode_m6"]
+			},
 			"firmware": [
 				{
 					"class": "community",
@@ -1003,10 +991,10 @@
 			"tooltip": "<img class='device' src='/img/faketec.svg'>",
 			"type": "nrf52",
 			"erase": "ZephCore_SoftDevice_v6_formatter.zip",
-			"bootloader": [
-				"promicro_nrf52840_bootloader-0.9.2-OTAFIX2.2.uf2",
-				"promicro_nrf52840_bootloader-0.9.2-OTAFIX2.2.zip"
-			],
+			"bootloader": {
+				"github-otafix": ["promicro_nrf52840"],
+				"github-gdfu": ["promicro_nrf52840"]
+			},
 			"firmware": [
 				{
 					"class": "community",

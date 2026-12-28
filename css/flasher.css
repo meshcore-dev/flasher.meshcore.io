@@ -235,3 +235,96 @@ button {
   padding: 0.25rem 1rem;
   font-weight: bold;
 }
+
+/* Flash (beer.css 5 split button, nav.group.split) and Download: the menu is a sibling of its button,
+   positioned against the wrapper; fitMenu() slides it sideways to keep it on screen */
+#app .menu-button {
+  position: relative;
+  flex: none;
+}
+/* beer.css 5 opens a menu while its parent is hovered or focused; these open only via their button */
+#app .menu-button:is(:hover, :focus-within) > menu:not(.active) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* beer.css 5 compatibility */
+/* beer.css 5 sets padding: .1px on anything with a child having a *-margin class, which wiped the
+   padding of headers and cards; it also dropped the header's background */
+#app header {
+  padding: 0 1rem;
+  background-color: var(--surface-container);
+}
+#app article {
+  padding: var(--_padding, 1rem);
+}
+#app article > header {
+  padding-inline: 0;
+  background-color: inherit;
+}
+/* lists directly under the header / filter field used to sit flush against it */
+#app :is(header, .field) + .list {
+  margin-block-start: 0;
+}
+#app .flash-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+  opacity: .8;
+  word-break: break-all;
+}
+#app .flash-file-warning {
+  flex-basis: 100%;
+  word-break: normal;
+  color: var(--error);
+}
+
+/* keep the Flash and Download menus on screen on phones; long file names get an ellipsis */
+#app .menu-button menu {
+  /* beer.css forces max-inline-size: none and max-content width on menus */
+  max-inline-size: calc(100vw - 1rem) !important;
+}
+#app .menu-button menu > li > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app .menu-button menu > li > a {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* source headings ("MeshCore firmware", "OTAFIX bootloader", ...) in the Flash and Download menus */
+#app menu > li.menu-label {
+  /* beer.css gives menu items flex: 1, which squashes them once the menu scrolls */
+  flex: none;
+  min-block-size: 2rem;
+  padding-block: 0.25rem 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.7;
+  cursor: default;
+  pointer-events: none;
+}
+#app menu > li.menu-label:hover {
+  background: none;
+}
+/* the GDFU firmware-version note under its heading: wraps instead of widening the menu */
+#app menu > li.menu-label.menu-warning {
+  min-block-size: 0;
+  padding-block: 0 0.25rem;
+  font-weight: 400;
+  color: var(--error);
+  opacity: 1;
+}
+#app menu > li.menu-warning > span {
+  display: block;
+  /* zero width: the note takes the menu's width (set by the file names) and wraps within it */
+  inline-size: 0;
+  flex: 1;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}

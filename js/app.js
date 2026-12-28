@@ -1,7 +1,7 @@
 import { reactive, ref, shallowRef, nextTick, watch, computed } from '/lib/vue.min.js';
 import { SerialConsole } from '/lib/console.js';
 import { commandReference } from './commands.js';
-import { firmwareClasses, hasVersions, roleValue, renderNotice, formatChangeLog, firmwareUrl } from './catalog.js';
+import { firmwareClasses, hasVersions, roleValue, renderNotice, formatChangeLog, firmwareUrl, isBootloader, bootloaderWarning } from './catalog.js';
 import { Dfu, downloadFirmware, esp32Address, flashEsp32, flashNrf52, isMergedImage, pickFlashFile, releaseFlasher } from './flash.js';
 import { CONSOLE_PATH, buildPath, parsePath, isSamePage } from './router.js';
 import { serialAPI, serialSupported } from './serial.js';
@@ -26,6 +26,8 @@ export function createSetup(config) {
       version: null,
       firmwareClass: null,
       wipe: false,
+      // file picked from the Flash button's menu; null = the version's default flash file
+      flashFile: null,
     });
 
     const flashing = reactive({
@@ -36,6 +38,8 @@ export function createSetup(config) {
       log: '',
       error: '',
       dfuComplete: false,
+      // the file being flashed, for the completion screen
+      file: null,
     });
 
     // nRF52 "Erase Flash": flashes a formatter firmware that wipes the external flash
@@ -82,21 +86,88 @@ export function createSetup(config) {
       return Object.fromEntries([...new Set(order)].filter(cls => groups[cls]).map(cls => [cls, groups[cls]]));
     });
 
+    // Warning shown with a bootloader the selected firmware version cannot make full use of, or ''
+    const fileWarning = (file) =>
+      isBootloader(file) && selected.firmware ? bootloaderWarning(selected.firmware, selected.version, file.bootloader) : '';
+
+    // [{ source, warning, files }] in first-seen order, for the labelled sections of the Download and Flash menus
+    const groupBySource = (files) => {
+      const groups = new Map();
+      for(const file of files) {
+        if(!groups.has(file.source)) groups.set(file.source, { source: file.source, warning: fileWarning(file), files: [] });
+        groups.get(file.source).files.push(file);
+      }
+      return [...groups.values()];
+    };
+
     const downloads = computed(() => {
       const { device } = selected;
       if(!currentVersion.value || currentVersion.value.customFile) return [];
-      const files = currentVersion.value.files.map(file => ({ title: file.title, href: firmwareUrl(config, file) }));
+      const toLink = (file) => ({ ...file, href: firmwareUrl(config, file) });
+      const files = currentVersion.value.files.map(toLink);
       if(device.type === 'nrf52') {
         if(device.erase) {
           const eraseUf2 = device.erase.replace('.zip', '.uf2');
-          files.push({ title: eraseUf2, href: `${config.staticPath}/${eraseUf2}` });
+          files.push({ title: eraseUf2, source: 'Flash Eraser', href: `${config.staticPath}/${eraseUf2}` });
         }
-        for(const bootloader of device.bootloader ?? []) {
-          files.push({ title: bootloader, href: `${config.staticPath}/${bootloader}` });
-        }
+        files.push(...(selected.firmware.bootloaders ?? []).map(toLink));
       }
-      return files;
+      return groupBySource(files);
     });
+
+    // nRF52 zips offered in the Flash button's menu: the version's DFU packages and the firmware's bootloaders
+    const flashChoices = computed(() => {
+      const { device } = selected;
+      if(device?.type !== 'nrf52' || !currentVersion.value) return [];
+      return groupBySource([
+        ...currentVersion.value.files.filter(f => f.title?.endsWith('.zip')),
+        ...(selected.firmware.bootloaders ?? []).filter(f => f.type === 'flash'),
+      ]);
+    });
+
+    const flashFile = computed(() =>
+      selected.flashFile ?? (currentVersion.value && pickFlashFile(currentVersion.value.files, {
+        esp32: selected.device.type === 'esp32',
+        wipe: selected.wipe,
+      }))
+    );
+
+    // "Erase device" applies to one choice only: any change of device, firmware, version or file unticks it.
+    // Synchronous, so code that changes the selection can tick it again right after (merged custom files).
+    watch(() => [selected.firmware, selected.version], () => { selected.flashFile = null }, { flush: 'sync' });
+    watch(() => [selected.device, selected.firmware, selected.version, selected.flashFile], () => { selected.wipe = false }, { flush: 'sync' });
+
+    const selectFlashFile = (file) => { selected.flashFile = file };
+
+    // Menus open below their button, from its left edge; slide one sideways so it stays inside the viewport
+    // (the Download button sits on the right on wide screens, on the left once the row wraps on phones)
+    const fitMenu = (ev) => {
+      const menu = document.querySelector(ev.currentTarget.dataset.ui);
+      if(!menu) return;
+      const margin = 8;
+      const anchor = menu.offsetParent?.getBoundingClientRect().left ?? 0;
+      // offsetWidth ignores the opening animation's scale transform
+      const width = menu.offsetWidth;
+      let shift = Math.min(0, innerWidth - margin - width - anchor);
+      shift = Math.max(shift, margin - anchor);
+      menu.style.left = `${shift}px`;
+    };
+
+    const flashFileLoad = (ev) => {
+      const file = ev.target.files[0];
+      ev.target.value = ''; // allow picking the same file again
+      if(!file) return;
+
+      selected.flashFile = { type: 'flash', title: file.name, file };
+      if(isMergedImage(file.name)) {
+        alert(
+          'You selected a file that ends with "merged.bin". ' +
+          'This will erase your flash! Proceed with caution. ' +
+          'If you want just to update your firmware, please use non-merged bin.'
+        );
+        selected.wipe = true;
+      }
+    };
 
     // --- navigation ---
 
@@ -125,10 +196,16 @@ export function createSetup(config) {
 
     const resetFlashing = async () => {
       await releaseFlasher(flashing.instance);
-      Object.assign(flashing, { instance: null, active: false, percent: 0, log: '', error: '', dfuComplete: false });
+      Object.assign(flashing, { instance: null, active: false, percent: 0, log: '', error: '', dfuComplete: false, file: null });
     };
 
     const retry = resetFlashing;
+
+    // after a bootloader package the device has no firmware: go back with the version's default file selected
+    const flashFirmwareNext = async () => {
+      selected.flashFile = null;
+      await resetFlashing();
+    };
     const close = () => location.reload();
 
     // --- URL sync ---
@@ -226,6 +303,16 @@ export function createSetup(config) {
         type: file.name.endsWith('.bin') ? 'esp32' : 'nrf52',
       };
 
+      selected.firmware = {
+        icon: 'unknown_document',
+        title: file.name,
+        version: {
+          [file.name]: { customFile: true, files: [{ type: 'flash', title: file.name, file }] },
+        },
+      };
+      selected.version = file.name;
+
+      // after the selection: changing it unticks "Erase device"
       if(isMergedImage(file.name)) {
         alert(
           'You selected custom file that ends with "merged.bin". ' +
@@ -234,15 +321,6 @@ export function createSetup(config) {
         );
         selected.wipe = true;
       }
-
-      selected.firmware = {
-        icon: 'unknown_document',
-        title: file.name,
-        version: {
-          [file.name]: { customFile: true, files: [{ type: 'flash', file }] },
-        },
-      };
-      selected.version = file.name;
     };
 
     const nrfErase = async () => {
@@ -278,9 +356,20 @@ export function createSetup(config) {
 
     const flashDevice = async () => {
       const esp32 = selected.device.type === 'esp32';
-      const file = pickFlashFile(currentVersion.value.files, { esp32, wipe: selected.wipe });
+      const file = flashFile.value;
       if(!file) {
         alert('Cannot find configuration for flash file! please report this to Discord.');
+        return;
+      }
+
+      // a full erase also removes the bootloader and partition table, which only a merged image (written at 0) restores
+      const address = esp32 ? esp32Address(file) : 0;
+      if(esp32 && selected.wipe && address !== 0) {
+        alert(
+          `"Erase device" needs a full image (a file ending with "-merged.bin"), but ${file.title} is an app-only update. ` +
+          'Erasing would leave the device unable to boot.\n' +
+          'Untick "Erase device" to update with this file, or choose a merged file.'
+        );
         return;
       }
 
@@ -295,12 +384,13 @@ export function createSetup(config) {
 
       const port = await serialAPI.requestPort({});
       const onProgress = (percent) => { flashing.percent = percent };
+      flashing.file = file;
       flashing.active = true;
 
       try {
         if(esp32) {
           await flashEsp32(port, data, {
-            address: esp32Address(file),
+            address,
             eraseAll: selected.wipe,
             terminal: log,
             onProgress,
@@ -309,7 +399,7 @@ export function createSetup(config) {
         }
         else {
           const dfu = flashing.instance = new Dfu(port);
-          await flashNrf52(dfu, data, onProgress);
+          await flashNrf52(dfu, data, onProgress, (text) => log.writeLine(text));
         }
       }
       catch(e) {
@@ -326,7 +416,8 @@ export function createSetup(config) {
       snackbar,
       selected, flashing, eraser, serialCon,
       deviceFilterText, hoveredDevice, devices, deviceFirmwareByClass,
-      currentVersion, notice, downloads, fwValue, formatChangeLog,
+      currentVersion, notice, downloads, fwValue, formatChangeLog, flashChoices, flashFile, selectFlashFile, flashFileLoad,
+      isBootloader, fileWarning, flashFirmwareNext, fitMenu,
       selectFirmware, stepBack, retry, close,
       consoleEditBox, consoleWindow, consoleMouseUp, openSerialCon, closeSerialCon, sendCommand, openSerialGUI,
       dfuMode, nrfErase, flashDevice, customFirmwareLoad,

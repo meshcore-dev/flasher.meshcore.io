@@ -51,6 +51,24 @@
               <h6><progress class="circle small"></progress> Flashing...</h6>
               <p>Please do not disconnect the device</p>
             </div>
+            <div class="max" v-else-if="isBootloader(flashing.file)">
+              <h6>Bootloader installed!</h6>
+              <p>
+                This package also replaced the SoftDevice, so the device has no firmware now.
+                It stays in DFU mode: flash the firmware again to finish.
+              </p>
+              <p v-if="fileWarning(flashing.file)"><i class="small">warning</i> {{ fileWarning(flashing.file) }}</p>
+              <nav class="small-margin wrap">
+                <button @click="flashFirmwareNext">
+                  <i>bolt</i>
+                  <span>Flash firmware</span>
+                </button>
+                <button @click="close">
+                  <i>arrow_back</i>
+                  <span>Close</span>
+                </button>
+              </nav>
+            </div>
             <div class="max" v-else>
               <h6>Flashing complete!</h6>
               <nav class="small-margin wrap">
@@ -161,29 +179,66 @@
         <div class="medium-space"></div>
         <nav class="small-margin wrap">
         <template v-if="selected.device.type !== 'noflash'">
-          <button @click="flashDevice" :disabled="eraser.active || !flashing.supported">
-            <i>bolt</i>
-            <span>Flash!</span>
-            <div class="tooltip right max" v-if="flashing.supported">
-              Upload the firmware into your device. Existing firmware will get overwritten.
-              <span v-if="selected.device.type === 'nrf52'">
-                If you did not trigger DFU mode manually, use the <b>Enter DFU mode</b> before flashing
-              </span>
-            </div>
-            <div class="tooltip right max" v-else>{{ WEB_SERIAL_UNSUPPORTED }}</div>
-          </button>
+          <nav class="group split menu-button">
+            <button class="left-round" @click="flashDevice" :disabled="eraser.active || !flashing.supported">
+              <i>bolt</i>
+              <span>Flash!</span>
+              <div class="tooltip start max" v-if="flashing.supported">
+                Upload the firmware into your device. Existing firmware will get overwritten.
+                <span v-if="selected.device.type === 'nrf52'">
+                  If you did not trigger DFU mode manually, use the <b>Enter DFU mode</b> before flashing
+                </span>
+              </div>
+              <div class="tooltip start max" v-else>{{ WEB_SERIAL_UNSUPPORTED }}</div>
+            </button>
+            <button class="right-round square" data-ui="#flashmenu" title="Choose file to flash" @click="fitMenu"
+                    :disabled="eraser.active || !flashing.supported">
+              <i>arrow_drop_down</i>
+            </button>
+            <!-- sibling, not child, of its button: clicks inside a button's menu would re-open it -->
+            <menu class="no-wrap" id="flashmenu">
+              <template v-for="group in flashChoices">
+                <li class="menu-label" v-if="group.source">{{ group.source }}</li>
+                <li class="menu-label menu-warning" v-if="group.warning"><span>{{ group.warning }}</span></li>
+                <li v-for="file in group.files" @click="selectFlashFile(file)" :title="file.title">
+                  <i>{{ flashFile?.title === file.title ? 'radio_button_checked' : 'radio_button_unchecked' }}</i>
+                  <span>{{ file.title }}</span>
+                </li>
+              </template>
+              <hr v-if="flashChoices.length">
+              <li>
+                <i>{{ flashFile?.file && !currentVersion?.customFile ? 'radio_button_checked' : 'upload_file' }}</i>
+                <span>Custom...</span>
+                <input type="file" :accept="selected.device.type === 'esp32' ? '.bin' : '.zip'" @change="flashFileLoad">
+              </li>
+            </menu>
+          </nav>
+          <div class="flash-file small-text" v-if="flashFile">
+            <span>{{ flashFile.title }}</span>
+            <button class="circle transparent small" v-if="selected.flashFile" @click="selectFlashFile(null)" title="Use the default file">
+              <i>close</i>
+            </button>
+            <span class="flash-file-warning" v-if="fileWarning(flashFile)"><i class="small">warning</i> {{ fileWarning(flashFile) }}</span>
+          </div>
           <div class="max"></div>
         </template>
-        <button data-ui="#down" class="active" v-if="downloads.length">
-          <i>download</i>
-          <span>Download</span><i>arrow_drop_down</i>
-          <menu class="left no-wrap" id="down" data-ui="#down">
-            <li v-for="file in downloads">
-              <a data-ui="menu-selector" :href="file.href" download>{{ file.title }}</a>
-            </li>
+        <nav class="menu-button" v-if="downloads.length">
+          <button data-ui="#down" @click="fitMenu">
+            <i>download</i>
+            <span>Download</span><i>arrow_drop_down</i>
+            <div class="tooltip left max">Download a copy of the firmware files for use with other flashers</div>
+          </button>
+          <!-- sibling, not child, of its button: clicks inside a button's menu would re-open it -->
+          <menu class="no-wrap" id="down">
+            <template v-for="group in downloads">
+              <li class="menu-label" v-if="group.source">{{ group.source }}</li>
+              <li class="menu-label menu-warning" v-if="group.warning"><span>{{ group.warning }}</span></li>
+              <li v-for="file in group.files">
+                <a :href="file.href" :title="file.title" download>{{ file.title }}</a>
+              </li>
+            </template>
           </menu>
-          <div class="tooltip left max">Download a copy of the firmware files for use with other flashers</div>
-        </button>
+        </nav>
         </nav>
       </div>
       <div v-else-if="selected.device">
@@ -205,7 +260,8 @@
                 <div class="tooltip right max" v-html="firmwareClasses[fwClass].tooltip"></div>
               </label>
             </li>
-            <li v-for="firmware in fwGroup" :class="fwClass">
+            <!-- not a class: BeerCSS styles any [class*=ripple] element and its hover overlay would swallow clicks -->
+            <li v-for="firmware in fwGroup" :data-class="fwClass">
               <button class="transparent" @click="selectFirmware(firmware)">
                 <i>{{ fwValue(firmware, 'icon') }}</i>
                 <span>{{ fwValue(firmware, 'title') }} {{ fwValue(firmware, 'subTitle') }}</span>
