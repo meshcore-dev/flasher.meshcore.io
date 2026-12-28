@@ -330,18 +330,21 @@ export function createSetup(config) {
         return;
       }
 
+      // before the download: browsers refuse to show the port picker once ~5 s have passed since the click
+      const dfu = new Dfu(await serialAPI.requestPort({}));
+      eraser.active = true;
+
       let data;
       try {
         data = await downloadFirmware(`${config.staticPath}/${device.erase}`);
       }
       catch(e) {
+        eraser.active = false;
         alert(e.message);
         return;
       }
 
-      const dfu = new Dfu(await serialAPI.requestPort({}));
       try {
-        eraser.active = true;
         await flashNrf52(dfu, data, (progress) => { eraser.percent = progress });
         eraser.active = false;
         flashing.dfuComplete = false;
@@ -373,21 +376,14 @@ export function createSetup(config) {
         return;
       }
 
-      let data;
-      try {
-        data = file.file ?? await downloadFirmware(firmwareUrl(config, file));
-      }
-      catch(e) {
-        alert(e.message);
-        return;
-      }
-
+      // before the download: browsers refuse to show the port picker once ~5 s have passed since the click
       const port = await serialAPI.requestPort({});
       const onProgress = (percent) => { flashing.percent = percent };
       flashing.file = file;
       flashing.active = true;
 
       try {
+        const data = file.file ?? await downloadFirmware(firmwareUrl(config, file));
         if(esp32) {
           await flashEsp32(port, data, {
             address,
