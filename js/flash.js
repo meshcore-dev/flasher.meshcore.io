@@ -8,6 +8,8 @@ import { serialAPI } from './serial.js';
 const ESP32_APP_ADDRESS = 0x10000;
 const PARTITION_TABLE_ADDRESS = 0x8000;
 const PARTITION_TABLE_SIZE = 0xC00;
+const USE_MERGED_IMAGE = 'Nothing was written. Use the "-merged.bin" image with "Erase device" instead. ' +
+  'That erases the identity and settings, so back them up first.';
 
 export async function downloadFirmware(url) {
   console.log(`downloading: ${url}`);
@@ -42,23 +44,44 @@ async function pulseRts(transport) {
   await transport.setRTS(false);
 }
 
-// An OTA update leaves the bootloader pointing at the second app slot, so an app written to the first one would
-// never start. Returns the image that selects the first slot again (boot_app0.bin of the Arduino core, also part
-// of the merged images), or null if the device has no OTA slots.
-async function firstSlotSelector(loader, appAddress) {
-  const table = await loader.readFlash(PARTITION_TABLE_ADDRESS, PARTITION_TABLE_SIZE);
+// Refuses an app-only image that the device cannot take. An OTA update leaves the bootloader pointing at the second
+// app slot, so an app written to the first one would never start. Returns the image that selects the first slot again
+// (boot_app0.bin of the Arduino core, also part of the merged images), or null if the device has no OTA slots.
+async function firstSlotSelector(loader, appAddress, appSize) {
+  let table;
+  try {
+    table = await loader.readFlash(PARTITION_TABLE_ADDRESS, PARTITION_TABLE_SIZE);
+  }
+  catch(e) {
+    throw new Error(`Cannot read the partition table of the device, nothing was written. Please try again. Detail: ${e}`);
+  }
+
   const view = new DataView(table.buffer, table.byteOffset, table.byteLength);
   let otaData = null;
-  let isFirstSlot = false;
+  let app = null;
+  let hasOtaSlots = false;
+
+  // no partition table (ZephCore images have code here): nothing to check against, write as before
+  if(view.getUint16(0, true) !== 0x50AA) return null;
 
   // 32-byte entries: magic, type, subtype, offset, size, ...
   for(let entry = 0; entry + 32 <= table.length && view.getUint16(entry, true) === 0x50AA; entry += 32) {
     const type = view.getUint16(entry + 2);
     const address = view.getUint32(entry + 4, true);
-    if(type === 0x0100) otaData = { address, size: view.getUint32(entry + 8, true) };
-    if(type === 0x0010 && address === appAddress) isFirstSlot = true;
+    const size = view.getUint32(entry + 8, true);
+    if(type === 0x0100) otaData = { address, size };
+    if(type >= 0x0010 && type <= 0x001F) hasOtaSlots = true;
+    if(address === appAddress) app = { type, size };
   }
-  if(!otaData || !isFirstSlot) return null;
+
+  // the first OTA slot, or the factory app of a layout without OTA slots
+  if(!(app?.type === 0x0010 || (app?.type === 0x0000 && !hasOtaSlots))) {
+    throw new Error(`The partition table of the device has no app slot for this update. ${USE_MERGED_IMAGE}`);
+  }
+  if(appSize > app.size) {
+    throw new Error(`The firmware (${appSize} bytes) is bigger than the app slot of the device (${app.size} bytes). ${USE_MERGED_IMAGE}`);
+  }
+  if(!otaData || !hasOtaSlots) return null;
 
   const data = new Uint8Array(otaData.size).fill(0xFF);
   data.set([1, 0, 0, 0]); // sequence number 1 = first slot
@@ -98,17 +121,11 @@ export async function flashEsp32(port, data, { address, eraseAll, terminal, onPr
     throw new Error(`Failed to initialize. Did you place the device into firmware download mode? Detail: ${e}`);
   }
 
-  if(address === ESP32_APP_ADDRESS) {
-    try {
-      const selector = await firstSlotSelector(loader, address);
+  try {
+    if(address === ESP32_APP_ADDRESS) {
+      const selector = await firstSlotSelector(loader, address, options.fileArray[0].data.length);
       if(selector) options.fileArray.push(selector);
     }
-    catch(e) {
-      console.warn('Cannot read the partition table, leaving the boot slot as it is', e);
-    }
-  }
-
-  try {
     await loader.writeFlash(options);
     onProgress(100);
     await delay(100);
