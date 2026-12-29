@@ -380,6 +380,7 @@ export function createSetup(config) {
       const port = await serialAPI.requestPort({});
       const onProgress = (percent) => { flashing.percent = percent };
       flashing.file = file;
+      flashing.percent = 0;   // may still be 100 from an earlier flash that was left with Back
       flashing.active = true;
 
       try {
