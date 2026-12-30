@@ -204,7 +204,7 @@ button {
   white-space: normal;
   text-align: start;
 }
-/* logo + three icon buttons must fit 320px phones */
+/* logo + four icon buttons must fit 320px phones */
 @media screen and (width <= 540px) {
   #app nav.top-nav {
     gap: 0.25rem;
@@ -216,8 +216,20 @@ button {
     padding-inline: 0.5rem;
   }
 }
+/* translated labels are longer than the English ones; without them the buttons show only icons */
+@media screen and (width <= 900px) {
+  #app nav.top-nav > button > span {
+    display: none;
+  }
+}
 @media screen and (width <= 400px) {
   #app nav.top-nav > i {
+    display: none;
+  }
+  #app nav.top-nav > :is(button, .language-select) {
+    padding-inline: 0.25rem;
+  }
+  #app nav.top-nav > .language-select > span {
     display: none;
   }
 }
@@ -286,6 +298,8 @@ button {
   max-inline-size: calc(100vw - 1rem) !important;
 }
 #app .menu-button menu > li > span {
+  /* the last item's rounded corners are inherited, and with overflow: hidden they cut into the text */
+  border-radius: 0;
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -312,7 +326,7 @@ button {
 #app menu > li.menu-label:hover {
   background: none;
 }
-/* the GDFU firmware-version note under its heading: wraps instead of widening the menu */
+/* a bootloader source's warning under its heading: wraps instead of widening the menu */
 #app menu > li.menu-label.menu-warning {
   min-block-size: 0;
   padding-block: 0 0.25rem;
@@ -327,4 +341,29 @@ button {
   flex: 1;
   white-space: normal !important;
   overflow-wrap: anywhere;
+}
+
+#app .language-select {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+  font-size: 0.875rem;
+}
+#app .language-select:is(:hover, :focus-within) {
+  background: rgb(255 255 255 / 0.1);
+}
+#app .language-select select {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+}
+#app .language-select option {
+  color: #000;
+  background: #fff;
 }

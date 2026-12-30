@@ -1,13 +1,11 @@
 import { reactive, ref, shallowRef, nextTick, watch, computed } from '/lib/vue.min.js';
 import { SerialConsole } from '/lib/console.js';
-import { commandReference } from './commands.js';
 import { firmwareClasses, hasVersions, roleValue, renderNotice, formatChangeLog, firmwareUrl, isBootloader, bootloaderWarning } from './catalog.js';
 import { Dfu, downloadFirmware, esp32Address, flashEsp32, flashNrf52, isMergedImage, pickFlashFile, releaseFlasher } from './flash.js';
+import { t } from './i18n.js';
 import { CONSOLE_PATH, buildPath, parsePath, isSamePage } from './router.js';
 import { serialAPI, serialSupported } from './serial.js';
-import { isIframe, logoFile } from './site.js';
-
-const WEB_SERIAL_UNSUPPORTED = "Your browser doesn't support Web Serial API. Please use Chrome or Edge on Desktop";
+import { isIframe } from './site.js';
 
 export function createSetup(config) {
   return function setup() {
@@ -60,6 +58,8 @@ export function createSetup(config) {
       writeLine(data) { flashing.log += data + '\n' },
     };
 
+    const webSerialUnsupported = computed(() => t("Your browser doesn't support Web Serial API. Please use Chrome or Edge on Desktop"));
+
     // --- catalog views ---
 
     const fwValue = (firmware, key) => roleValue(config, firmware, key);
@@ -86,9 +86,9 @@ export function createSetup(config) {
       return Object.fromEntries([...new Set(order)].filter(cls => groups[cls]).map(cls => [cls, groups[cls]]));
     });
 
-    // Warning shown with a bootloader the selected firmware version cannot make full use of, or ''
+    // Warning shown with a bootloader's files, or ''
     const fileWarning = (file) =>
-      isBootloader(file) && selected.firmware ? bootloaderWarning(selected.firmware, selected.version, file.bootloader) : '';
+      isBootloader(file) && selected.firmware ? bootloaderWarning(config, selected.firmware, selected.version, file.bootloader) : '';
 
     // [{ source, warning, files }] in first-seen order, for the labelled sections of the Download and Flash menus
     const groupBySource = (files) => {
@@ -108,7 +108,7 @@ export function createSetup(config) {
       if(device.type === 'nrf52') {
         if(device.erase) {
           const eraseUf2 = device.erase.replace('.zip', '.uf2');
-          files.push({ title: eraseUf2, source: 'Flash Eraser', href: `${config.staticPath}/${eraseUf2}` });
+          files.push({ title: eraseUf2, source: t('Flash Eraser'), href: `${config.staticPath}/${eraseUf2}` });
         }
         files.push(...(selected.firmware.bootloaders ?? []).map(toLink));
       }
@@ -160,11 +160,7 @@ export function createSetup(config) {
 
       selected.flashFile = { type: 'flash', title: file.name, file };
       if(isMergedImage(file.name)) {
-        alert(
-          'You selected a file that ends with "merged.bin". ' +
-          'This will erase your flash! Proceed with caution. ' +
-          'If you want just to update your firmware, please use non-merged bin.'
-        );
+        alert(t('You selected a file that ends with "merged.bin". This will erase your flash! Proceed with caution. If you want just to update your firmware, please use non-merged bin.'));
         selected.wipe = true;
       }
     };
@@ -284,7 +280,7 @@ export function createSetup(config) {
       const selection = window.getSelection().toString();
       if(selection.length) {
         navigator.clipboard.writeText(selection);
-        showMessage('text copied to clipboard');
+        showMessage(t('text copied to clipboard'));
       }
       consoleEditBox.value.focus();
     };
@@ -299,7 +295,7 @@ export function createSetup(config) {
     const customFirmwareLoad = (ev) => {
       const file = ev.target.files[0];
       selected.device = {
-        name: 'Custom device',
+        name: t('Custom device'),
         type: file.name.endsWith('.bin') ? 'esp32' : 'nrf52',
       };
 
@@ -314,11 +310,7 @@ export function createSetup(config) {
 
       // after the selection: changing it unticks "Erase device"
       if(isMergedImage(file.name)) {
-        alert(
-          'You selected custom file that ends with "merged.bin". ' +
-          'This will erase your flash! Proceed with caution. ' +
-          'If you want just to update your firmware, please use non-merged bin.'
-        );
+        alert(t('You selected a file that ends with "merged.bin". This will erase your flash! Proceed with caution. If you want just to update your firmware, please use non-merged bin.'));
         selected.wipe = true;
       }
     };
@@ -345,10 +337,10 @@ export function createSetup(config) {
         await flashNrf52(dfu, data, (progress) => { eraser.percent = progress });
         eraser.active = false;
         flashing.dfuComplete = false;
-        setTimeout(() => alert('Device erase firmware has been flashed and flash has been erased.\nYou can flash MeshCore now.'), 200);
+        setTimeout(() => alert(t('Device erase firmware has been flashed and flash has been erased.\nYou can flash MeshCore now.')), 200);
       }
       catch(e) {
-        alert(`${e.message}\nDid you put the device into DFU mode before attempting erasing?`);
+        alert(`${e.message}\n${t('Did you put the device into DFU mode before attempting erasing?')}`);
         eraser.active = false;
         eraser.percent = 0;
       }
@@ -358,18 +350,17 @@ export function createSetup(config) {
       const esp32 = selected.device.type === 'esp32';
       const file = flashFile.value;
       if(!file) {
-        alert('Cannot find configuration for flash file! please report this to Discord.');
+        alert(t('Cannot find configuration for flash file! please report this to Discord.'));
         return;
       }
 
       // a full erase also removes the bootloader and partition table, which only a merged image (written at 0) restores
       const address = esp32 ? esp32Address(file) : 0;
       if(esp32 && selected.wipe && address !== 0) {
-        alert(
-          `"Erase device" needs a full image (a file ending with "-merged.bin"), but ${file.title} is an app-only update. ` +
-          'Erasing would leave the device unable to boot.\n' +
-          'Untick "Erase device" to update with this file, or choose a merged file.'
-        );
+        alert(t(
+          '"Erase device" needs a full image (a file ending with "-merged.bin"), but {file} is an app-only update. Erasing would leave the device unable to boot.\nUntick "Erase device" to update with this file, or choose a merged file.',
+          { file: file.title },
+        ));
         return;
       }
 
@@ -408,7 +399,7 @@ export function createSetup(config) {
     };
 
     return {
-      config, logoFile, isIframe, commandReference, firmwareClasses, WEB_SERIAL_UNSUPPORTED,
+      config, isIframe, firmwareClasses, webSerialUnsupported, t,
       displayWelcomeBanner, dismissWelcomeBanner() {
         localStorage.setItem('welcomeBannerDismissed', '1');
         displayWelcomeBanner.value = false;

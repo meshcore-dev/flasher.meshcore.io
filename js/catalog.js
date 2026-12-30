@@ -1,5 +1,8 @@
 // Device/firmware catalog: static config (config*.json) merged with GitHub releases served by /releases
-import { configName } from './site.js';
+import { commandReference } from './commands.js';
+import { loadConfig } from './config.js';
+import { t } from './i18n.js';
+import { getConfigName } from './site.js';
 import { fetchJson } from './util.js';
 
 // Display order and headings of firmware groups on the "choose role" screen
@@ -7,10 +10,6 @@ export const firmwareClasses = {
   ripple: {
     title: 'Ripple Firmware',
     tooltip: 'Freemium firmware provided by <a class="inverse-link" target="_blank" href="https://buymeacoffee.com/ripplebiz">Ripple Radios</a>',
-  },
-  meshos: {
-    title: 'MeshOS Firmware',
-    tooltip: 'Freemium firmware provided by Andy Kirby',
   },
   community: {
     title: 'Community Firmware',
@@ -28,11 +27,17 @@ const firmwareSourceLabel = (sourceKey) => sourceKey === 'github-zephcore' ? 'Ze
 // "bootloader": { "github-otafix": ["heltec_t114"], "github-gdfu": ["heltec_t114"] }
 // Offered files: the zip package with the SoftDevice (Flash menu and Download list, not the _nosd zip)
 // and the update-*.uf2 for drag & drop onto the bootloader's USB drive (Download list only).
+// The config's "bootloaderSource" is merged over these defaults, e.g. { "github-gdfu": { "uf2": false } }:
+//   repo:  release source on the server, when it differs from the key
+//   label: heading in the menus
+//   uf2:   false hides the .uf2 files
+//   warning: { text, firmwareOlderThan }, shown with the source's files. firmwareOlderThan is optional and limits it
+//            to older versions of the listed firmware sources, e.g. { "github": "1.20.0" }
 const bootloaderFiles = (stem) => ({
   flash: `^${stem}-.+_s\\d+_[\\d.]+\\.zip$`,
   download: `^update-${stem}-.+\\.uf2$`,
 });
-const bootloaderSources = {
+const defaultBootloaderSources = {
   'github-otafix': {
     label: 'OTAFIX bootloader',
     files: (board) => bootloaderFiles(`${board}_bootloader`),
@@ -44,23 +49,24 @@ const bootloaderSources = {
       const kind = ['companion', 'repeater'].find(kind => role?.startsWith(kind));
       return kind && bootloaderFiles(`${board}_${kind}`);
     },
-    // firmware that can start the GDFU bootloader remotely ("start ota"); older needs BLE DFU to get there
-    minFirmware: { github: '1.20.0' },
   },
 };
 
 export const isBootloader = (file) => Boolean(file?.bootloader);
 
 // Files of each of the device's boards, from the newest release that has any of them
-function matchBootloaders(releases, device, role) {
+function matchBootloaders(sources, releases, device, role) {
   const files = [];
   for(const [key, boards] of Object.entries(device.bootloader ?? {})) {
-    const source = bootloaderSources[key];
+    const source = sources[key];
     if(!source) continue;
+    const repo = source.repo ?? key;
     for(const board of boards) {
-      const patterns = Object.entries(source.files(board, role) ?? {}).map(([type, re]) => [type, new RegExp(re)]);
+      const patterns = Object.entries(source.files(board, role) ?? {})
+        .filter(([type]) => type !== 'download' || source.uf2 !== false)
+        .map(([type, re]) => [type, new RegExp(re)]);
       if(patterns.length === 0) continue;
-      const matching = releases[key]
+      const matching = releases[repo]
         ?.map(release => release.files.flatMap(file => {
           const [type] = patterns.find(([, re]) => re.test(file.name)) ?? [];
           return type ? [{ type, file }] : [];
@@ -71,7 +77,7 @@ function matchBootloaders(releases, device, role) {
       for(const { type, file } of matching) {
         files.push({
           type,
-          name: `${file.url}?repo=${key}`,
+          name: `${file.url}?repo=${repo}`,
           title: file.name,
           source: source.label,
           board,
@@ -95,18 +101,21 @@ function isOlder(version, minimum) {
   return false;
 }
 
-// Warning for a bootloader source that the selected firmware version cannot use yet, or ''
-export function bootloaderWarning(firmware, version, bootloaderKey) {
-  const minimum = bootloaderSources[bootloaderKey]?.minFirmware?.[releaseSourceKey(firmware)];
-  if(!minimum || !isOlder(version, minimum)) return '';
-  return `GDFU bootloader support needs firmware ${minimum} or newer; older firmware can only start the bootloader via BLE DFU`;
+// The config's warning for a bootloader source, or '' if there is none for the selected firmware version
+export function bootloaderWarning(config, firmware, version, bootloaderKey) {
+  const { text = '', firmwareOlderThan } = config.bootloaderSource[bootloaderKey]?.warning ?? {};
+  if(!firmwareOlderThan) return t(text);
+  const minimum = firmwareOlderThan[releaseSourceKey(firmware)];
+  return minimum && isOlder(version, minimum) ? t(text) : '';
 }
 
-// ${otafixLink} in notices: links to the OTAFIX update-*.uf2, one per board when a device has more
+// ${otafixLink} in notices: links to the OTAFIX update-*.uf2, one per board when a device has more.
+// Where uf2s are hidden it points to the Flash menu instead
 function otafixLink(config, files) {
-  const uf2s = files.filter(file => file.bootloader === 'github-otafix' && file.type === 'download');
+  const otafix = files.filter(file => file.bootloader === 'github-otafix');
+  const uf2s = otafix.filter(file => file.type === 'download');
   const link = (file, text) => `<a target='_blank' href='${escapeHtml(firmwareUrl(config, file))}'>${escapeHtml(text)}</a>`;
-  if(uf2s.length === 0) return 'OTAFIX bootloader';
+  if(uf2s.length === 0) return otafix.length > 0 ? t('OTAFIX bootloader (in the menu of the Flash! button)') : 'OTAFIX bootloader';
   if(uf2s.length === 1) return link(uf2s[0], 'OTAFIX bootloader');
   return `OTAFIX bootloader (${uf2s.map(file => link(file, file.board)).join(', ')})`;
 }
@@ -139,22 +148,27 @@ function matchReleaseFiles(releases, source, sourceKey) {
 export const hasVersions = (firmware) => Object.values(firmware.version ?? {}).some(v => v.files.length > 0);
 
 export async function loadCatalog() {
-  const config = await fetchJson(`/${configName}.json`);
+  const config = await loadConfig(await getConfigName(), {
+    bootloaderSource: defaultBootloaderSources,
+    commands: commandReference,
+  });
+  const bootloaderSources = config.bootloaderSource;
   const firmwares = config.device.flatMap(device => device.firmware);
 
-  const sourceKeys = new Set([
-    ...firmwares.map(releaseSourceKey).filter(Boolean),
-    ...config.device.flatMap(device => Object.keys(device.bootloader ?? {})).filter(key => bootloaderSources[key]),
-  ]);
+  const firmwareRepos = new Set(firmwares.map(releaseSourceKey).filter(Boolean));
+  const bootloaderRepos = config.device
+    .flatMap(device => Object.keys(device.bootloader ?? {}))
+    .filter(key => bootloaderSources[key])
+    .map(key => bootloaderSources[key].repo ?? key);
   // a missing bootloader source must not take the firmware list down with it
   const releases = Object.fromEntries(await Promise.all(
-    [...sourceKeys].map(async key => {
+    [...new Set([...firmwareRepos, ...bootloaderRepos])].map(async repo => {
       try {
-        return [key, await fetchJson(`/releases?repo=${key}`)];
+        return [repo, await fetchJson(`/releases?repo=${repo}`)];
       } catch(err) {
-        if(!bootloaderSources[key]) throw err;
-        console.warn(`cannot load ${key} releases`, err);
-        return [key, []];
+        if(firmwareRepos.has(repo)) throw err;
+        console.warn(`cannot load ${repo} releases`, err);
+        return [repo, []];
       }
     })
   ));
@@ -168,10 +182,12 @@ export async function loadCatalog() {
   for(const device of config.device) {
     if(device.type !== 'nrf52') continue;
     for(const firmware of device.firmware) {
-      firmware.bootloaders = matchBootloaders(releases, device, firmware.role);
+      firmware.bootloaders = matchBootloaders(bootloaderSources, releases, device, firmware.role);
     }
     // without a role only OTAFIX matches
-    device.otafixLink = otafixLink(config, matchBootloaders(releases, device));
+    const files = matchBootloaders(bootloaderSources, releases, device);
+    // a getter, because the text depends on the language
+    Object.defineProperty(device, 'otafixLink', { get: () => otafixLink(config, files) });
   }
 
   config.device = config.device.filter(device => device.firmware.some(hasVersions));
@@ -184,7 +200,7 @@ export const roleValue = (config, firmware, key) => firmware[key] ?? config.role
 
 // Notices may reference device fields, e.g. ${otafixLink} (arrays use their first item)
 export function renderNotice(config, device, firmware) {
-  const notice = config.notice?.[firmware.notice] || firmware.notice || '';
+  const notice = t(config.notice?.[firmware.notice] || firmware.notice || '');
 
   return notice.replaceAll(/\$\{(\w+)\}/g, (_, field) => {
     const value = device[field];
