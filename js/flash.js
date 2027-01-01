@@ -60,12 +60,25 @@ async function firstSlotSelector(loader, appAddress, appSize) {
   let otaData = null;
   let app = null;
   let hasOtaSlots = false;
+  const corruptTable = () => new Error(`The partition table is corrupt. ${USE_MERGED_IMAGE}`);
 
-  // no partition table (ZephCore images have code here): nothing to check against, write as before
-  if(view.getUint16(0, true) !== 0x50AA) return null;
+  if(table.length !== PARTITION_TABLE_SIZE) throw corruptTable();
+
+  // ZephCore can have code here instead. A later partition entry or checksum
+  // marker still identifies a table whose first entry was damaged.
+  if(view.getUint16(0, true) !== 0x50AA) {
+    for(let entry = 0; entry < table.length; entry += 32) {
+      const magic = view.getUint16(entry, true);
+      if(magic === 0x50AA || magic === 0xEBEB) throw corruptTable();
+    }
+    return null;
+  }
 
   // 32-byte entries: magic, type, subtype, offset, size, ...
-  for(let entry = 0; entry + 32 <= table.length && view.getUint16(entry, true) === 0x50AA; entry += 32) {
+  for(let entry = 0; entry < table.length; entry += 32) {
+    const magic = view.getUint16(entry, true);
+    if(magic === 0xEBEB || table.subarray(entry).every(byte => byte === 0xFF)) break;
+    if(magic !== 0x50AA) throw corruptTable();
     const type = view.getUint16(entry + 2);
     const address = view.getUint32(entry + 4, true);
     const size = view.getUint32(entry + 8, true);
@@ -91,6 +104,8 @@ async function firstSlotSelector(loader, appAddress, appSize) {
 
 // onLoader receives the ESPLoader as soon as it exists, so the caller can release the port later
 export async function flashEsp32(port, data, { address, eraseAll, terminal, onProgress, onLoader }) {
+  const firmware = new Uint8Array(await data.arrayBuffer());
+  if(!firmware.length) throw new Error('The firmware file is empty. Nothing was written.');
   const transport = new Transport(port, true);
   const options = {
     transport,
@@ -103,7 +118,7 @@ export async function flashEsp32(port, data, { address, eraseAll, terminal, onPr
     baudrate: 115200,
     romBaudrate: 115200,
     enableTracing: false,
-    fileArray: [{ data: new Uint8Array(await data.arrayBuffer()), address }],
+    fileArray: [{ data: firmware, address }],
     // only the first file (the firmware); 100 % means "safe to unplug", so it is reported once everything is written
     reportProgress: (index, written, total) => { if(index === 0) onProgress(Math.min(99, (written / total) * 100)) },
   };
