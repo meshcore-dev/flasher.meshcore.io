@@ -1,0 +1,7 @@
+{
+	"default": "config",
+	"flasher.meshcore.io": "config",
+	"zephcore.meshcore.dev": "config-zephcore",
+	"zephcore-sk.meshcore.dev": "config-zephcore-sk",
+	"zephcore-hu.meshcore.dev": "config-zephcore-hu"
+}

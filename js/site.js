@@ -1,11 +1,16 @@
-// Per-host settings: the same flasher is served on flasher.meshcore.io and zephcore.meshcore.dev
-const isZephcore = location.host === 'zephcore.meshcore.dev';
+// Per-domain settings: the same flasher is served on several domains, domains.json names the config of each
+// ("default" is for domains it doesn't list, e.g. localhost)
+import { fetchJson } from './util.js';
+
 const searchParams = new URLSearchParams(location.search);
 
-export const logoFile = isZephcore ? 'zephcore.svg' : 'meshcore.svg';
+// ?config=name loads /name.json instead of the domain's config
+export async function getConfigName() {
+  const name = (searchParams.get('config') ?? '').replaceAll(/[^a-z_-]/g, '');
+  if(name) return name;
 
-// ?config=name loads /name.json instead of the host's default catalog
-export const configName = (searchParams.get('config') ?? '').replaceAll(/[^a-z_-]/g, '')
-  || (isZephcore ? 'config-zephcore' : 'config');
+  const domains = await fetchJson('/domains.json');
+  return domains[location.hostname] ?? domains.default;
+}
 
 export const isIframe = Boolean(searchParams.get('iframe'));

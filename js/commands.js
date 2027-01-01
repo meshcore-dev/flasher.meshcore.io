@@ -1,4 +1,7 @@
-// Autocomplete hints for the serial console (the trailing space marks commands that take arguments)
+// Autocomplete hints for the serial console (the trailing space marks commands that take arguments).
+// These are the commands of MeshCore, https://docs.meshcore.io/cli_commands/ ("clock sync" is left out: it takes the
+// time from a remote sender, so it always fails over USB). A config's "commands" are merged over them: it can add
+// commands, change descriptions, or remove a command with null
 export const commandReference = {
   // --- device ---
   'ver': 'Show firmware version and build date',
@@ -24,6 +27,8 @@ export const commandReference = {
   'discover.neighbors': 'Send node discovery request (repeater)',
   'tempradio ': 'Temporarily apply radio params {freq,bw,sf,cr,minutes}',
 
+  'room.post ': 'Post a message as the room server {message}',
+
   // --- stats & logging ---
   'stats-core': 'Show battery, uptime, error flags and queue length (JSON)',
   'stats-radio': 'Show noise floor, RSSI, SNR and airtime (JSON)',
@@ -41,6 +46,9 @@ export const commandReference = {
   'get role': 'Get node role',
   'get guest.password': 'Get guest password',
   'set guest.password ': 'Set guest password',
+  'get ro.password': 'Get read-only password',
+  'set ro.password': 'Clear read-only password (disables read-only logins)',
+  'set ro.password ': 'Set read-only password',
   'get allow.read.only': 'Get read-only login mode (room server)',
   'set allow.read.only ': 'Set read-only login mode {on|off} (room server)',
   'get acl': 'List access control entries (serial only)',
@@ -53,6 +61,8 @@ export const commandReference = {
   'set lat ': 'Set the advertisement map latitude',
   'get lon': 'Get the advertisement map longitude',
   'set lon ': 'Set the advertisement map longitude',
+  'get advert.loc': 'Get location advert policy',
+  'set advert.loc ': 'Set location advert policy {none|share|prefs}',
   'get owner.info': 'Get owner info',
   'set owner.info ': 'Set owner info (use | for new line, max 119 bytes)',
   'get repeat': 'Get repeater mode',
@@ -65,8 +75,8 @@ export const commandReference = {
   'set freq ': 'Set frequency {MHz} (reboot to apply)',
   'get tx': 'Get Tx power (dBm)',
   'set tx ': 'Set Tx power {dBm}',
-  'get af': 'Get air-time factor',
-  'set af ': 'Set air-time factor',
+  'get af': 'Get air-time factor (deprecated, use dutycycle)',
+  'set af ': 'Set air-time factor {0-9} (deprecated, use dutycycle)',
   'get dutycycle': 'Get duty cycle (%)',
   'set dutycycle ': 'Set duty cycle {1-100 %}',
   'get cad': 'Get channel activity detection',
@@ -75,6 +85,10 @@ export const commandReference = {
   'set int.thresh ': 'Set interference threshold {0-255}',
   'get radio.rxgain': 'Get RX boosted gain',
   'set radio.rxgain ': 'Set RX boosted gain {on|off}',
+  'get radio.fem.rxgain': 'Get external amplifier (FEM) RX gain',
+  'set radio.fem.rxgain ': 'Set external amplifier (FEM) RX gain {on|off}',
+  'get radio.fem.txgain': 'Get external amplifier (FEM) TX gain',
+  'set radio.fem.txgain ': 'Set external amplifier (FEM) TX gain {on|off}',
   'get rxdelay': 'Get RX delay base',
   'set rxdelay ': 'Set RX delay base {0-20}',
   'get txdelay': 'Get flood TX delay factor',
@@ -82,7 +96,7 @@ export const commandReference = {
   'get direct.txdelay': 'Get direct TX delay factor',
   'set direct.txdelay ': 'Set direct TX delay factor {0-2}',
   'get agc.reset.interval': 'Get AGC reset interval (secs)',
-  'set agc.reset.interval ': 'Set AGC reset interval {secs, rounded to 4}',
+  'set agc.reset.interval ': 'Set AGC reset interval {0-1020 secs, rounded down to a multiple of 4, 0=off}',
   'get path.hash.mode': 'Get path hash mode',
   'set path.hash.mode ': 'Set path hash mode {0=1-byte|1=2-byte|2=3-byte}',
   'get multi.acks': 'Get multi-ACK mode',
@@ -110,6 +124,7 @@ export const commandReference = {
   'region': 'Show region tree',
   'region def ': 'Define regions {name[|jump-to] ...}',
   'region load': 'Bulk-import region tree (one indented region per line, blank line commits)',
+  'region load ': 'Add region {name} [F=allow flood]',
   'region save': 'Save regions to file system',
   'region put ': 'Add or re-parent region {name} [parent]',
   'region remove ': 'Remove region {name} (must have no children)',
@@ -126,10 +141,26 @@ export const commandReference = {
   'gps': 'Show GPS status',
   'gps on': 'Enable GPS',
   'gps off': 'Disable GPS',
+  'gps fix': 'Show last GPS fix',
+  'gps once': 'Get a GPS fix now',
+  'gps once -s': 'Get a GPS fix now and sync clock',
+  'gps period': 'Show GPS acquisition period',
+  'gps period ': 'Set GPS acquisition period {number[s|m|h|d], 0=continuous}',
+  'gps firstfix': 'Show first GPS fix timeout',
+  'gps firstfix ': 'Set first GPS fix timeout {number[s|m|h|d], max 1d, 0=no limit}',
+  'gps fix_stats': 'Show time to first fix statistics',
+  'gps diag': 'Show GPS diagnostics',
   'gps sync': 'Sync clock from GPS',
   'gps setloc': 'Set advert location from GPS fix',
-  'gps advert': 'Show GPS advert location policy',
-  'gps advert ': 'Set GPS advert location policy {none|share|prefs}',
+  'gps advert': 'Show GPS advert location policy (older form of get advert.loc)',
+  'gps advert ': 'Set GPS advert location policy {none|share|prefs} (older form of set advert.loc)',
+  'gps guard': 'Show GPS anti-spoofing guard status',
+  'gps guard on': 'Enable GPS anti-spoofing guard',
+  'gps guard off': 'Disable GPS anti-spoofing guard',
+  'gps guard accept': 'Accept GPS time during a guard alert and set the clock',
+  'gps fence': 'Show GPS guard fence radius (metres)',
+  'gps fence ': 'Set GPS guard fence radius {metres, 0=off}',
+  'gps ref': 'Show GPS guard reference position',
 
   // --- sensors ---
   'sensor list': 'List sensor settings [start-index]',
@@ -149,7 +180,10 @@ export const commandReference = {
   'get bridge.channel': 'Get ESP-NOW bridge channel',
   'set bridge.channel ': 'Set ESP-NOW bridge channel {1-14}',
   'get bridge.secret': 'Get ESP-NOW bridge secret',
-  'set bridge.secret ': 'Set ESP-NOW bridge secret',
+  'set bridge.secret ': 'Set ESP-NOW bridge secret {max 15 characters}',
+
+  // --- ethernet ---
+  'eth.status': 'Show Ethernet connection status',
 
   // --- power / platform ---
   'get bootloader.ver': 'Get bootloader version (nRF52)',

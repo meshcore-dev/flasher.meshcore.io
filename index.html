@@ -30,60 +30,74 @@
         <article v-if="flashing.error">
           <div class="row">
             <div class="max">
-              <h6>Flashing failed!</h6>
+              <h6>{{ t('Flashing failed!') }}</h6>
               <p><span>{{ flashing.error }}</span></p>
             </div>
           </div>
           <nav class="small-margin wrap">
             <button @click="retry">
               <i>bolt</i>
-              <span>Retry</span>
+              <span>{{ t('Retry') }}</span>
             </button>
             <button @click="close">
               <i>arrow_back</i>
-              <span>Close</span>
+              <span>{{ t('Close') }}</span>
             </button>
           </nav>
         </article>
         <article v-else>
           <div class="row">
             <div class="max" v-if="flashing.percent < 100">
-              <h6><progress class="circle small"></progress> Flashing...</h6>
-              <p>Please do not disconnect the device</p>
+              <h6><progress class="circle small"></progress> {{ t('Flashing...') }}</h6>
+              <p>{{ t('Please do not disconnect the device') }}</p>
             </div>
             <div class="max" v-else-if="isBootloader(flashing.file)">
-              <h6>Bootloader installed!</h6>
+              <h6>{{ t('Bootloader installed!') }}</h6>
               <p>
-                This package also replaced the SoftDevice, so the device has no firmware now.
-                It stays in DFU mode: flash the firmware again to finish.
+                {{ t('This package also replaced the SoftDevice, so the device has no firmware now. It stays in DFU mode: flash the firmware again to finish.') }}
               </p>
               <p v-if="fileWarning(flashing.file)"><i class="small">warning</i> {{ fileWarning(flashing.file) }}</p>
               <nav class="small-margin wrap">
                 <button @click="flashFirmwareNext">
                   <i>bolt</i>
-                  <span>Flash firmware</span>
+                  <span>{{ t('Flash firmware') }}</span>
                 </button>
                 <button @click="close">
                   <i>arrow_back</i>
-                  <span>Close</span>
+                  <span>{{ t('Close') }}</span>
+                </button>
+              </nav>
+            </div>
+            <div class="max" v-else-if="isMigration(flashing.file)">
+              <h6>{{ t('Migration firmware flashed!') }}</h6>
+              <p>{{ t('The device is now converting the identity and settings of the MeshCore repeater. Wait at least 15 seconds, it then switches to Bluetooth DFU mode and disappears from USB.') }}</p>
+              <p>{{ t('To finish over USB, put the device into DFU mode manually (on most boards by pressing reset twice quickly) and flash the firmware. Do not use Erase Flash, it would delete the converted settings.') }}</p>
+              <nav class="small-margin wrap">
+                <button @click="flashFirmwareNext">
+                  <i>bolt</i>
+                  <span>{{ t('Flash firmware') }}</span>
+                </button>
+                <button @click="close">
+                  <i>arrow_back</i>
+                  <span>{{ t('Close') }}</span>
                 </button>
               </nav>
             </div>
             <div class="max" v-else>
-              <h6>Flashing complete!</h6>
+              <h6>{{ t('Flashing complete!') }}</h6>
               <nav class="small-margin wrap">
                 <button @click="openSerialGUI()" v-if="selected.firmware.role === 'roomServer' || selected.firmware.role === 'repeater'">
                   <i>manufacturing</i>
-                  <span>Configure via USB</span>
-                  <div class="tooltip bottom start max">Open GUI to configure Repeaters and Room servers via USB serial</div>
+                  <span>{{ t('Configure via USB') }}</span>
+                  <div class="tooltip bottom start max">{{ t('Open GUI to configure Repeaters and Room servers via USB serial') }}</div>
                 </button>
                 <button @click="close">
                   <i>arrow_back</i>
-                  <span>Close</span>
+                  <span>{{ t('Close') }}</span>
                 </button>
                 <button @click="retry">
                   <i>bolt</i>
-                  <span>Flash Again</span>
+                  <span>{{ t('Flash Again') }}</span>
                 </button>
               </nav>
             </div>
@@ -103,6 +117,8 @@
             <i>developer_board</i>
             <a class="small" href="javascript:;" @click="stepBack">{{ selected.device.name }}</a>
             <i>chevron_right</i>
+            <div class="max"></div>
+            <language-select></language-select>
           </nav>
           <article class="no-margin">
             <ul class="list">
@@ -110,7 +126,7 @@
                 <i>{{ fwValue(selected.firmware, 'icon') }}</i>&nbsp;
                 <div class="max">
                   <h6 class="small strong">{{ fwValue(selected.firmware, 'title') }} {{ fwValue(selected.firmware, 'subTitle') }}</h6>
-                  <span class="text-wrap">{{ fwValue(selected.firmware, 'tooltip') }}</span>
+                  <span class="text-wrap">{{ t(fwValue(selected.firmware, 'tooltip')) }}</span>
                 </div>
               </li>
             </ul>
@@ -123,12 +139,12 @@
                   <option v-if="version.files.length > 0">{{ versionName }}</option>
                 </template>
               </select>
-              <label>Version</label>
+              <label>{{ t('Version') }}</label>
               <i>arrow_drop_down</i>
             </div>
             <div class="max pre" v-if="currentVersion?.notes">
-              <b>Changelog:</b><br>
-              <read-more max-height="300px">
+              <b>{{ t('Changelog:') }}</b><br>
+              <read-more max-height="300px" :more-label="t('Read more')" :less-label="t('Show less')">
                 <span v-html="formatChangeLog(currentVersion.notes)"></span>
               </read-more>
             </div>
@@ -138,10 +154,9 @@
           <li>
             <label class="checkbox">
               <input type="checkbox" v-model="selected.wipe">
-              <span>Erase device</span>
+              <span>{{ t('Erase device') }}</span>
               <div class="tooltip right max">
-                DO NOT carry out a full erase if you are simply updating your MeshCore device,
-                otherwise it will erase your MeshCore identity for that device.
+                {{ t('DO NOT carry out a full erase if you are simply updating your MeshCore device, otherwise it will erase your MeshCore identity for that device.') }}
               </div>
             </label>
           </li>
@@ -151,28 +166,25 @@
           <nav class="small-margin wrap">
             <button @click="dfuMode" :disabled="eraser.active || !flashing.supported">
               <i>{{ flashing.dfuComplete ? 'check' : 'code' }}</i>
-              <span>{{ flashing.dfuComplete ? 'DFU mode active' : 'Enter DFU mode' }}</span>
+              <span>{{ flashing.dfuComplete ? t('DFU mode active') : t('Enter DFU mode') }}</span>
               <div class="tooltip start max" v-if="flashing.supported">
-                Enter DFU mode - this mode enables you to flash your firmware.
-                If you did not trigger the DFU mode manually, please click this button.
+                {{ t('Enter DFU mode - this mode enables you to flash your firmware. If you did not trigger the DFU mode manually, please click this button.') }}
               </div>
-              <div class="tooltip start max" v-else>{{ WEB_SERIAL_UNSUPPORTED }}</div>
+              <div class="tooltip start max" v-else>{{ webSerialUnsupported }}</div>
             </button>
             <button @click="nrfErase" :disabled="!flashing.supported || eraser.active || eraser.percent > 0">
               <i v-if="eraser.percent === 100">check</i>
               <progress v-else-if="eraser.active" class="circle small"></progress>
               <i v-else>delete_forever</i>
 
-              <span v-if="eraser.percent === 100">Flash Erased!</span>
-              <span v-else-if="eraser.percent > 0">Flashing erase firmware: {{ eraser.percent }}%</span>
-              <span v-else-if="eraser.active">Connecting...</span>
-              <span v-else>Erase Flash</span>
+              <span v-if="eraser.percent === 100">{{ t('Flash Erased!') }}</span>
+              <span v-else-if="eraser.percent > 0">{{ t('Flashing erase firmware: {percent}%', { percent: eraser.percent }) }}</span>
+              <span v-else-if="eraser.active">{{ t('Connecting...') }}</span>
+              <span v-else>{{ t('Erase Flash') }}</span>
 
-              <div class="tooltip start max" v-if="flashing.supported">
-                Flash special firmware that will format your flash and erase all user data.<br>
-                Click <b>Enter DFU mode</b> before erasing, if you did not trigger the DFU mode manually
-              </div>
-              <div class="tooltip start max" v-else>{{ WEB_SERIAL_UNSUPPORTED }}</div>
+              <div class="tooltip start max" v-if="flashing.supported"
+                   v-html="t('Flash special firmware that will format your flash and erase all user data.<br>Click <b>Enter DFU mode</b> before erasing, if you did not trigger the DFU mode manually')"></div>
+              <div class="tooltip start max" v-else>{{ webSerialUnsupported }}</div>
             </button>
           </nav>
         </template>
@@ -182,16 +194,15 @@
           <nav class="group split menu-button">
             <button class="left-round" @click="flashDevice" :disabled="eraser.active || !flashing.supported">
               <i>bolt</i>
-              <span>Flash!</span>
+              <span>{{ t('Flash!') }}</span>
               <div class="tooltip start max" v-if="flashing.supported">
-                Upload the firmware into your device. Existing firmware will get overwritten.
-                <span v-if="selected.device.type === 'nrf52'">
-                  If you did not trigger DFU mode manually, use the <b>Enter DFU mode</b> before flashing
-                </span>
+                {{ t('Upload the firmware into your device. Existing firmware will get overwritten.') }}
+                <span v-if="selected.device.type === 'nrf52'"
+                      v-html="t('If you did not trigger DFU mode manually, use the <b>Enter DFU mode</b> before flashing')"></span>
               </div>
-              <div class="tooltip start max" v-else>{{ WEB_SERIAL_UNSUPPORTED }}</div>
+              <div class="tooltip start max" v-else>{{ webSerialUnsupported }}</div>
             </button>
-            <button class="right-round square" data-ui="#flashmenu" title="Choose file to flash" @click="fitMenu"
+            <button class="right-round square" data-ui="#flashmenu" :title="t('Choose file to flash')" @click="fitMenu"
                     :disabled="eraser.active || !flashing.supported">
               <i>arrow_drop_down</i>
             </button>
@@ -208,14 +219,14 @@
               <hr v-if="flashChoices.length">
               <li>
                 <i>{{ flashFile?.file && !currentVersion?.customFile ? 'radio_button_checked' : 'upload_file' }}</i>
-                <span>Custom...</span>
+                <span>{{ t('Custom...') }}</span>
                 <input type="file" :accept="selected.device.type === 'esp32' ? '.bin' : '.zip'" @change="flashFileLoad">
               </li>
             </menu>
           </nav>
           <div class="flash-file small-text" v-if="flashFile">
             <span>{{ flashFile.title }}</span>
-            <button class="circle transparent small" v-if="selected.flashFile" @click="selectFlashFile(null)" title="Use the default file">
+            <button class="circle transparent small" v-if="selected.flashFile" @click="selectFlashFile(null)" :title="t('Use the default file')">
               <i>close</i>
             </button>
             <span class="flash-file-warning" v-if="fileWarning(flashFile)"><i class="small">warning</i> {{ fileWarning(flashFile) }}</span>
@@ -225,8 +236,8 @@
         <nav class="menu-button" v-if="downloads.length">
           <button data-ui="#down" @click="fitMenu">
             <i>download</i>
-            <span>Download</span><i>arrow_drop_down</i>
-            <div class="tooltip left max">Download a copy of the firmware files for use with other flashers</div>
+            <span>{{ t('Download') }}</span><i>arrow_drop_down</i>
+            <div class="tooltip left max">{{ t('Download a copy of the firmware files for use with other flashers') }}</div>
           </button>
           <!-- sibling, not child, of its button: clicks inside a button's menu would re-open it -->
           <menu class="no-wrap" id="down">
@@ -247,17 +258,19 @@
             <button class="circle transparent" @click="stepBack"><i>arrow_back</i></button>
             <i>developer_board</i>
             <span class="small strong">{{ selected.device.name }}</span>
+            <div class="max"></div>
+            <language-select></language-select>
           </nav>
           <nav class="no-margin">
-            <h6 class="small max">Choose role</h6>
+            <h6 class="small max">{{ t('Choose role') }}</h6>
           </nav>
         </header>
         <template v-for="(fwGroup, fwClass) in deviceFirmwareByClass">
           <ul class="list border">
             <li class="firmware-class" v-if="firmwareClasses[fwClass]">
               <label>
-                {{ firmwareClasses[fwClass].title }}
-                <div class="tooltip right max" v-html="firmwareClasses[fwClass].tooltip"></div>
+                {{ t(firmwareClasses[fwClass].title) }}
+                <div class="tooltip right max" v-html="t(firmwareClasses[fwClass].tooltip)"></div>
               </label>
             </li>
             <!-- not a class: BeerCSS styles any [class*=ripple] element and its hover overlay would swallow clicks -->
@@ -265,7 +278,7 @@
               <button class="transparent" @click="selectFirmware(firmware)">
                 <i>{{ fwValue(firmware, 'icon') }}</i>
                 <span>{{ fwValue(firmware, 'title') }} {{ fwValue(firmware, 'subTitle') }}</span>
-                <div class="tooltip right max" v-if="fwValue(firmware, 'tooltip')" v-html="fwValue(firmware, 'tooltip')"></div>
+                <div class="tooltip right max" v-if="fwValue(firmware, 'tooltip')" v-html="t(fwValue(firmware, 'tooltip'))"></div>
               </button>
             </li>
           </ul>
@@ -273,37 +286,38 @@
       </div>
       <div v-else>
       <article class="welcome-banner" v-if="displayWelcomeBanner">
-        <span>New to Meshcore? You can <a target="_blank" href="https://www.youtube.com/watch?v=ems9_XvdPX8">watch tutorial on how to flash your device</a></span>
+        <span>{{ t('New to MeshCore?') }} <a target="_blank" href="https://www.youtube.com/watch?v=ems9_XvdPX8">{{ t('Watch a tutorial on how to flash your device') }}</a></span>
         <button class="circle small transparent no-margin" @click="dismissWelcomeBanner"><i>close</i></button>
       </article>
       <header>
           <nav class="top-nav">
             <i>bolt</i>
             <h5 class="small max logo-top">
-              <img :src="`/img/${logoFile}`" v-if="!isIframe"> <span>flasher</span>
+              <img :src="`/img/${config.logo}`" v-if="!isIframe"> <span>flasher</span>
             </h5>
-            <button class="transparent" title="Custom Firmware">
+            <button class="transparent" :title="t('Custom Firmware')">
               <i>unknown_document</i>
-              <span class="hide-mobile">Custom Firmware</span>
-              <div class="tooltip bottom end max hide-mobile">Flash custom firmware file from your computer: <b>.bin</b> for esp32, OTA <b>.zip</b> for nRF52</div>
+              <span class="hide-mobile">{{ t('Custom Firmware') }}</span>
+              <div class="tooltip bottom end max hide-mobile" v-html="t('Flash custom firmware file from your computer: <b>.bin</b> for esp32, OTA <b>.zip</b> for nRF52')"></div>
               <input type="file" accept=".zip,.bin" @change="customFirmwareLoad">
             </button>
-            <button class="transparent" @click="openSerialGUI()" title="Repeater Setup">
+            <button class="transparent" @click="openSerialGUI()" :title="t('Repeater Setup')">
               <i>manufacturing</i>
-              <span class="hide-mobile">Repeater Setup</span>
-              <div class="tooltip bottom end max hide-mobile">Open GUI to configure Repeaters and Room servers via USB serial</div>
+              <span class="hide-mobile">{{ t('Repeater Setup') }}</span>
+              <div class="tooltip bottom end max hide-mobile">{{ t('Open GUI to configure Repeaters and Room servers via USB serial') }}</div>
             </button>
-            <button class="transparent" @click="openSerialCon()" title="USB Serial Console">
+            <button class="transparent" @click="openSerialCon()" :title="t('USB Serial Console')">
               <i>terminal</i>
-              <span class="hide-mobile">Console</span>
-              <div class="tooltip bottom end max hide-mobile">Open serial console to manage Routers and Room servers</div>
+              <span class="hide-mobile">{{ t('Console') }}</span>
+              <div class="tooltip bottom end max hide-mobile">{{ t('Open serial console to manage Repeaters and Room servers') }}</div>
             </button>
+            <language-select></language-select>
           </nav>
           <nav class="no-margin">
-            <h6 class="small max">Choose device</h6>
-            <button class="border round error" data-ui="#donatemenu" title="Show some love to the developer">
+            <h6 class="small max">{{ t('Choose device') }}</h6>
+            <button class="border round error" data-ui="#donatemenu" :title="t('Show some love to the developer')">
               <i>volunteer_activism</i>
-              <span>Donate</span>
+              <span>{{ t('Donate') }}</span>
               <menu class="left no-wrap" id="donatemenu" data-ui="#donatemenu">
                 <li><a data-ui="menu-selector" target="_blank" href="https://github.com/sponsors/recrof?frequency=one-time">Github Sponsor</a></li>
                 <li><a data-ui="menu-selector" target="_blank" href="https://revolut.me/recrof">Revolut</a></li>
@@ -314,7 +328,7 @@
         <div class="field label prefix suffix border w-100 no-margin">
           <i>search</i>
           <input type="text" placeholder=" " v-model="deviceFilterText" autofocus>
-          <label>Filter</label>
+          <label>{{ t('Filter') }}</label>
         </div>
         <ul class="list border">
           <li v-for="device in devices">
@@ -332,11 +346,8 @@
           <li>
             <label>
               <i>unknown_document</i>&nbsp;
-              <strong style="font-size: small;">Custom Firmware</strong>
-              <div class="tooltip right max">
-                Flash custom firmware file from your computer.
-                Flasher supports <b>.bin</b> files for esp32 devices and OTA <b>.zip</b> files for nRF52 devices.
-              </div>
+              <strong style="font-size: small;">{{ t('Custom Firmware') }}</strong>
+              <div class="tooltip right max" v-html="t('Flash custom firmware file from your computer: <b>.bin</b> for esp32, OTA <b>.zip</b> for nRF52')"></div>
               <input type="file" accept=".zip,.bin" @change="customFirmwareLoad">
             </label>
           </li>
@@ -345,12 +356,12 @@
     </div>
     <div v-if="serialCon.opened" class="overlay active">
       <datalist id="command-db">
-        <option v-for="(desc, command) in commandReference" :value="command">{{ desc }}</option>
+        <option v-for="(desc, command) in config.commands" :value="command">{{ desc }}</option>
       </datalist>
       <header>
         <nav>
           <button class="circle transparent" @click="closeSerialCon()"><i>arrow_back</i></button>
-          <h6 class="small max">Serial Console</h6>
+          <h6 class="small max">{{ t('Serial Console') }}</h6>
         </nav>
       </header>
       <pre class="console" ref="consoleWindow" tabindex="0" @mouseup="consoleMouseUp">

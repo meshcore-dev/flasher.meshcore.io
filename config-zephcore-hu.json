@@ -1,0 +1,17 @@
+{
+	"extends": "config-zephcore",
+	"language": "hu",
+	"bootloaderSource": {
+		"github-gdfu": {
+			"repo": "github-gdfu-hu",
+			"label": "GDFU Hungary bootloader",
+			"warning": {
+				"text": "Works only with other devices running GDFU Hungary, it is not compatible with the international GDFU"
+			}
+		}
+	},
+	"device": {
+		"Heltec Mesh Node T096": { "bootloader": { "github-gdfu": ["heltec_t096"] } },
+		"Seeed Studio SenseCAP T1000-E": { "bootloader": { "github-gdfu": ["t1000_e"] } }
+	}
+}

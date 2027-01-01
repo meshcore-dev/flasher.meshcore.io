@@ -1,0 +1,18 @@
+{
+	"extends": "config-zephcore",
+	"language": "sk",
+	"bootloaderSource": {
+		"github-gdfu": {
+			"repo": "github-gdfu-sk",
+			"label": "GDFU Slovakia bootloader"
+		}
+	},
+	"device": {
+		"LilyGo T-Echo": { "bootloader": { "github-gdfu": ["lilygo_techo"] } },
+		"Heltec Mesh Node T096": { "bootloader": { "github-gdfu": ["heltec_t096"] } },
+		"Heltec Mesh Node T1": { "bootloader": { "github-gdfu": ["heltec_t1"] } },
+		"RAK WisMesh Tag": { "bootloader": { "github-gdfu": ["wismesh_tag"] } },
+		"Seeed Studio SenseCAP T1000-E": { "bootloader": { "github-gdfu": ["t1000_e"] } },
+		"Elecrow ThinkNode M1": { "bootloader": { "github-gdfu": ["thinknode_m1"] } }
+	}
+}

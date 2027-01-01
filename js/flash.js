@@ -1,6 +1,7 @@
 // Flashing backends: esptool.js for ESP32, adafruit-nrfutil style serial DFU for nRF52
 import { Dfu } from '/lib/dfu.js';
 import { ESPLoader, Transport, HardReset } from '/lib/esp32.js';
+import { t } from './i18n.js';
 import { delay } from './util.js';
 import { serialAPI } from './serial.js';
 
@@ -11,7 +12,7 @@ export async function downloadFirmware(url) {
   console.log(`downloading: ${url}`);
   const res = await fetch(url);
   if(!res.ok) {
-    throw new Error(`Could not download the firmware file from the server, reported: HTTP ${res.status}.\nPlease try again.`);
+    throw new Error(t('Could not download the firmware file from the server, reported: HTTP {status}.\nPlease try again.', { status: res.status }));
   }
 
   return await res.blob();
@@ -68,7 +69,7 @@ export async function flashEsp32(port, data, { address, eraseAll, terminal, onPr
   }
   catch(e) {
     console.error(e);
-    throw new Error(`Failed to initialize. Did you place the device into firmware download mode? Detail: ${e}`);
+    throw new Error(t('Failed to initialize. Did you place the device into firmware download mode? Detail: {error}', { error: e }));
   }
 
   try {
@@ -79,7 +80,7 @@ export async function flashEsp32(port, data, { address, eraseAll, terminal, onPr
   }
   catch(e) {
     console.error(e);
-    throw new Error(`ESP32 flashing failed: ${e}`);
+    throw new Error(t('ESP32 flashing failed: {error}', { error: e }));
   }
   finally {
     await pulseRts(transport);
@@ -101,7 +102,7 @@ async function reconnectDfuPort(oldPort, timeoutMs = 15000) {
     if(port) return port;
     await delay(500);
   }
-  throw new Error('Device did not come back in DFU mode. Put it into DFU mode again and flash the remaining firmware separately.');
+  throw new Error(t('Device did not come back in DFU mode. Put it into DFU mode again and flash the remaining firmware separately.'));
 }
 
 export async function flashNrf52(dfu, data, onProgress, onStatus) {
@@ -110,7 +111,7 @@ export async function flashNrf52(dfu, data, onProgress, onStatus) {
   }
   catch(e) {
     console.error(e);
-    throw new Error(`nRF flashing failed: ${e}. Please reset the device and try again.`);
+    throw new Error(t('nRF flashing failed: {error}. Please reset the device and try again.', { error: e }));
   }
 }
 
