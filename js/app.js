@@ -1,6 +1,6 @@
 import { reactive, ref, shallowRef, nextTick, watch, computed } from '/lib/vue.min.js';
 import { SerialConsole } from '/lib/console.js';
-import { firmwareClasses, hasVersions, roleValue, renderNotice, formatChangeLog, firmwareUrl, isBootloader, bootloaderWarning } from './catalog.js';
+import { firmwareClasses, hasVersions, roleValue, renderNotice, formatChangeLog, firmwareUrl, isBootloader, bootloaderWarning, isMigration, migrationFiles } from './catalog.js';
 import { Dfu, downloadFirmware, esp32Address, flashEsp32, flashNrf52, isMergedImage, pickFlashFile, releaseFlasher } from './flash.js';
 import { t } from './i18n.js';
 import { CONSOLE_PATH, buildPath, parsePath, isSamePage } from './router.js';
@@ -86,8 +86,9 @@ export function createSetup(config) {
       return Object.fromEntries([...new Set(order)].filter(cls => groups[cls]).map(cls => [cls, groups[cls]]));
     });
 
-    // Warning shown with a bootloader's files, or ''
+    // Warning shown with a bootloader's or migration's files, or ''
     const fileWarning = (file) =>
+      isMigration(file) ? t(config.migration.warning) :
       isBootloader(file) && selected.firmware ? bootloaderWarning(config, selected.firmware, selected.version, file.bootloader) : '';
 
     // [{ source, warning, files }] in first-seen order, for the labelled sections of the Download and Flash menus
@@ -110,17 +111,18 @@ export function createSetup(config) {
           const eraseUf2 = device.erase.replace('.zip', '.uf2');
           files.push({ title: eraseUf2, source: t('Flash Eraser'), href: `${config.staticPath}/${eraseUf2}` });
         }
-        files.push(...(selected.firmware.bootloaders ?? []).map(toLink));
+        files.push(...migrationFiles(config, selected.firmware).map(toLink), ...(selected.firmware.bootloaders ?? []).map(toLink));
       }
       return groupBySource(files);
     });
 
-    // nRF52 zips offered in the Flash button's menu: the version's DFU packages and the firmware's bootloaders
+    // nRF52 zips offered in the Flash button's menu: the version's DFU packages, the migration and the firmware's bootloaders
     const flashChoices = computed(() => {
       const { device } = selected;
       if(device?.type !== 'nrf52' || !currentVersion.value) return [];
       return groupBySource([
         ...currentVersion.value.files.filter(f => f.title?.endsWith('.zip')),
+        ...migrationFiles(config, selected.firmware),
         ...(selected.firmware.bootloaders ?? []).filter(f => f.type === 'flash'),
       ]);
     });
@@ -197,7 +199,7 @@ export function createSetup(config) {
 
     const retry = resetFlashing;
 
-    // after a bootloader package the device has no firmware: go back with the version's default file selected
+    // after a bootloader or migration package the device has no firmware: go back with the version's default file selected
     const flashFirmwareNext = async () => {
       selected.flashFile = null;
       await resetFlashing();
@@ -408,7 +410,7 @@ export function createSetup(config) {
       selected, flashing, eraser, serialCon,
       deviceFilterText, hoveredDevice, devices, deviceFirmwareByClass,
       currentVersion, notice, downloads, fwValue, formatChangeLog, flashChoices, flashFile, selectFlashFile, flashFileLoad,
-      isBootloader, fileWarning, flashFirmwareNext, fitMenu,
+      isBootloader, isMigration, fileWarning, flashFirmwareNext, fitMenu,
       selectFirmware, stepBack, retry, close,
       consoleEditBox, consoleWindow, consoleMouseUp, openSerialCon, closeSerialCon, sendCommand, openSerialGUI,
       dfuMode, nrfErase, flashDevice, customFirmwareLoad,

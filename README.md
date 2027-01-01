@@ -19,6 +19,9 @@ Frontend part of the flasher
 
 The header logo is the config's `logo` (a file in `img/`). A config's `commands` change the console's autocomplete, on top of the MeshCore commands in `js/commands.js`.
 
+A ZephCore repeater's `migration` is a zip in `firmware/` (from [MCtoZC](https://github.com/recrof/MCtoZC/releases)) that converts a MeshCore repeater's
+data and is flashed before ZephCore. Its SoftDevice version must match the board's `erase` file.
+
 Any config can be tried on any domain with `?config=<name>`. Release sources (`github-*`) are defined in the backend.
 
 ### Languages

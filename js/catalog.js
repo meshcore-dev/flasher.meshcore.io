@@ -54,6 +54,16 @@ const defaultBootloaderSources = {
 
 export const isBootloader = (file) => Boolean(file?.bootloader);
 
+// A firmware's "migration" names a zip in staticPath that converts the data of another firmware on the device
+// and has to be flashed before this one. The config's own "migration" holds its label and warning
+export const isMigration = (file) => Boolean(file?.migration);
+
+export function migrationFiles(config, firmware) {
+  const { migration } = firmware;
+  if(!migration) return [];
+  return [{ type: 'flash', name: migration, title: migration, source: config.migration.label, migration: true }];
+}
+
 // Files of each of the device's boards, from the newest release that has any of them
 function matchBootloaders(sources, releases, device, role) {
   const files = [];

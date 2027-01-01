@@ -68,6 +68,21 @@
                 </button>
               </nav>
             </div>
+            <div class="max" v-else-if="isMigration(flashing.file)">
+              <h6>{{ t('Migration firmware flashed!') }}</h6>
+              <p>{{ t('The device is now converting the identity and settings of the MeshCore repeater. Wait at least 15 seconds, it then switches to Bluetooth DFU mode and disappears from USB.') }}</p>
+              <p>{{ t('To finish over USB, put the device into DFU mode manually (on most boards by pressing reset twice quickly) and flash the firmware. Do not use Erase Flash, it would delete the converted settings.') }}</p>
+              <nav class="small-margin wrap">
+                <button @click="flashFirmwareNext">
+                  <i>bolt</i>
+                  <span>{{ t('Flash firmware') }}</span>
+                </button>
+                <button @click="close">
+                  <i>arrow_back</i>
+                  <span>{{ t('Close') }}</span>
+                </button>
+              </nav>
+            </div>
             <div class="max" v-else>
               <h6>{{ t('Flashing complete!') }}</h6>
               <nav class="small-margin wrap">

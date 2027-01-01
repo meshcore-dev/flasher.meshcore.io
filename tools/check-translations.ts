@@ -31,6 +31,7 @@ for(const file of list('.', /^config.*\.json$/)) {
     ...firmwares.map((firmware: { notice?: string }) => config.notice?.[firmware.notice!] ? '' : firmware.notice),
     ...Object.values(config.bootloaderSource ?? {}).map(source => (source as { warning?: { text: string } }).warning?.text),
   ];
+  texts.push(config.migration?.warning);
   for(const text of texts) if(text) used.add(text as string);
 }
 

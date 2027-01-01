@@ -1,6 +1,10 @@
 {
 	"logo": "zephcore.svg",
 	"staticPath": "/firmware",
+	"migration": {
+		"label": "MeshCore to ZephCore migration",
+		"warning": "Flash this first, over a running MeshCore repeater, to keep its identity and settings. Do not use Erase Flash"
+	},
 	"bootloaderSource": {
 		"github-otafix": { "uf2": false },
 		"github-gdfu": { "uf2": false }
@@ -191,6 +195,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v7.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -290,6 +295,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -326,6 +332,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -424,6 +431,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -460,6 +468,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"github-zephcore": {
 						"type": "zephcore",
 						"files": {
@@ -496,6 +505,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -597,6 +607,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v7.zip",
 					"title": "[30dBm] Repeater",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
@@ -635,6 +646,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -672,6 +684,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -708,6 +721,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -745,6 +759,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v7.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -781,6 +796,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v7.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -814,6 +830,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v7.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -947,6 +964,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v7.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -983,6 +1001,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -1019,6 +1038,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -1055,6 +1075,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -1119,6 +1140,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
@@ -1156,6 +1178,7 @@
 				{
 					"class": "community",
 					"role": "repeater",
+					"migration": "MeshCore_to_ZephCore_SoftDevice_v6.zip",
 					"notice": "otafixNeeded",
 					"github-zephcore": {
 						"type": "zephcore",
