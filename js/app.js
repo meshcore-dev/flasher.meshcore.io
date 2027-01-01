@@ -194,7 +194,10 @@ export function createSetup(config) {
       selected.firmwareClass = null;
     };
 
+    let flashAttempt = 0;
+
     const resetFlashing = async () => {
+      flashAttempt++;
       await releaseFlasher(flashing.instance);
       Object.assign(flashing, { instance: null, active: false, percent: 0, log: '', error: '', dfuComplete: false, file: null });
     };
@@ -232,6 +235,7 @@ export function createSetup(config) {
     };
 
     window.addEventListener('popstate', () => {
+      flashAttempt++;
       if(serialCon.opened) closeSerialCon();
       flashing.active = false;
       flashing.log = '';
@@ -367,7 +371,8 @@ export function createSetup(config) {
 
       // a full erase also removes the bootloader and partition table, which only a merged image (written at 0) restores
       const address = esp32 ? esp32Address(file) : 0;
-      if(esp32 && selected.wipe && address !== 0) {
+      const eraseAll = selected.wipe;
+      if(esp32 && eraseAll && address !== 0) {
         alert(
           `"Erase device" needs a full image (a file ending with "-merged.bin"), but ${file.title} is an app-only update. ` +
           'Erasing would leave the device unable to boot.\n' +
@@ -377,7 +382,9 @@ export function createSetup(config) {
       }
 
       // before the download: browsers refuse to show the port picker once ~5 s have passed since the click
+      const attempt = ++flashAttempt;
       const port = await serialAPI.requestPort({});
+      if(attempt !== flashAttempt) return;
       const onProgress = (percent) => { flashing.percent = percent };
       flashing.file = file;
       flashing.percent = 0;   // may still be 100 from an earlier flash that was left with Back
@@ -385,10 +392,11 @@ export function createSetup(config) {
 
       try {
         const data = file.file ?? await downloadFirmware(firmwareUrl(config, file));
+        if(attempt !== flashAttempt) return;
         if(esp32) {
           await flashEsp32(port, data, {
             address,
-            eraseAll: selected.wipe,
+            eraseAll,
             terminal: log,
             onProgress,
             onLoader: (loader) => { flashing.instance = loader },
@@ -400,7 +408,7 @@ export function createSetup(config) {
         }
       }
       catch(e) {
-        flashing.error = e.message;
+        if(attempt === flashAttempt) flashing.error = e.message;
       }
     };
 
