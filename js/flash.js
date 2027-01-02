@@ -77,7 +77,13 @@ async function firstSlotSelector(loader, appAddress, appSize) {
   // 32-byte entries: magic, type, subtype, offset, size, ...
   for(let entry = 0; entry < table.length; entry += 32) {
     const magic = view.getUint16(entry, true);
-    if(magic === 0xEBEB || table.subarray(entry).every(byte => byte === 0xFF)) break;
+    if(magic === 0xEBEB) {
+      // MD5 of the entries before this one, as the bootloader checks it; the chip computes it from its flash
+      const stored = Array.from(table.subarray(entry + 16, entry + 32), byte => byte.toString(16).padStart(2, '0')).join('');
+      if(await loader.flashMd5sum(PARTITION_TABLE_ADDRESS, entry) !== stored) throw corruptTable();
+      break;
+    }
+    if(table.subarray(entry).every(byte => byte === 0xFF)) break;
     if(magic !== 0x50AA) throw corruptTable();
     const type = view.getUint16(entry + 2);
     const address = view.getUint32(entry + 4, true);
