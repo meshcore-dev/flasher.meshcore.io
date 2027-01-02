@@ -329,7 +329,9 @@ export function createSetup(config) {
       }
 
       // before the download: browsers refuse to show the port picker once ~5 s have passed since the click
+      const attempt = ++flashAttempt;
       const dfu = new Dfu(await serialAPI.requestPort({}));
+      if(attempt !== flashAttempt) return;
       eraser.active = true;
 
       let data;
@@ -338,7 +340,11 @@ export function createSetup(config) {
       }
       catch(e) {
         eraser.active = false;
-        alert(e.message);
+        if(attempt === flashAttempt) alert(e.message);
+        return;
+      }
+      if(attempt !== flashAttempt) {
+        eraser.active = false;
         return;
       }
 
@@ -378,7 +384,7 @@ export function createSetup(config) {
       const attempt = ++flashAttempt;
       const port = await serialAPI.requestPort({});
       if(attempt !== flashAttempt) return;
-      const onProgress = (percent) => { flashing.percent = percent };
+      const onProgress = (percent) => { if(attempt === flashAttempt) flashing.percent = percent };
       flashing.file = file;
       flashing.percent = 0;   // may still be 100 from an earlier flash that was left with Back
       flashing.active = true;
